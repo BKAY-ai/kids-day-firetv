@@ -1,0 +1,13 @@
+# Yahya & Leyla's Day — Fire TV app
+
+The routine page (`app/src/main/assets/index.html`) wrapped as a Fire TV app.
+It runs full screen, keeps the screen awake, and the remote's arrows, OK and Back all work.
+
+To change the routine: edit `index.html`, push, and GitHub builds a new `kids-day.apk`
+under Releases → "latest". Install it on the Fire TV with the Downloader app.
+
+## Stickers
+The app checks a sticker feed (a GitHub gist holding `stickers.json`) once a minute.
+Set its address in `FEED` near the bottom of `index.html`. Each sticker looks like:
+`{"id":"7","kid":"Leyla","type":"star","note":"Tidied every toy away","at":"2026-12-14T13:55:00Z"}`
+Types: star, heart, moon, sun, medal, lantern. Counts reset every Monday.

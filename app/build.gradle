@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'uk.basit.kidsday'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'uk.basit.kidsday'
+        minSdk 22          // Fire OS 5 and newer, so every Fire TV stick still in use
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.debug } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
