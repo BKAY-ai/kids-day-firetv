@@ -249,7 +249,7 @@ tiles.forEach((t,i)=>t.addEventListener('click',()=>{focusI===i?back():focus(i);
 
 // ---- Stickers -------------------------------------------------------------
 // Dad posts a sticker in Claude; Claude adds it to the feed below; the TV checks every minute.
-const FEED='';   // set to the sticker feed's address (a GitHub gist) once it exists
+const FEED='https://api.github.com/repos/BKAY-ai/kids-day-firetv/contents/stickers.json'; // stickers.json in this app's repo
 const KIDS=['Yahya','Leyla'];
 const SK={star:['#f7d070','#c9962c','<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="#fff"/>'],
  heart:['#f28aa0','#c23b5a','<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z" fill="#fff"/>'],
@@ -291,11 +291,11 @@ function take(list){
 async function poll(){
  if(!FEED)return;
  try{const r=await fetch(FEED+(FEED.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});if(!r.ok)return;let j=await r.json();
-  if(j&&j.files){const f=Object.values(j.files)[0];j=JSON.parse(f.content)}take(j)}catch(e){}
+  if(j&&j.content){j=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))))}take(j)}catch(e){}
 }
 drawJars([]);
 if(location.hash==='#demo'){const t=Date.now();take([{id:'d1',kid:'Yahya',type:'star',at:new Date(t-3600e3).toISOString()},{id:'d2',kid:'Leyla',type:'heart',at:new Date(t-7200e3).toISOString()},{id:'d3',kid:'Leyla',type:'medal',note:'Sample: tidied every toy away by herself',at:new Date().toISOString()}])}
-poll();setInterval(poll,60000);
+poll();setInterval(poll,90000); // GitHub allows 60 checks an hour without signing in, so every 90 seconds
 tick();setInterval(tick,15000);
 setTimeout(()=>{tiles[nowI].classList.add('focus');tiles[nowI].scrollIntoView({inline:'center',block:'nearest'})},300);
 }

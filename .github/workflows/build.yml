@@ -1,5 +1,8 @@
 name: Build Fire TV app
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths-ignore: ['stickers.json', 'README.md']
+  workflow_dispatch:
 permissions: { contents: write }
 jobs:
   apk:
