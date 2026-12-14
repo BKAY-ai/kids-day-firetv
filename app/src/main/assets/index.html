@@ -32,7 +32,7 @@ header{display:flex;justify-content:space-between;align-items:flex-start}
 .clock{border-radius:99px;padding:.7vw 1.6vw;display:flex;align-items:baseline;gap:1vw}
 .clock b{font-size:2.4vw;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .clock span{font-size:1.1vw;color:var(--dim)}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) 24vw;gap:3vw;align-items:end;padding-bottom:1.4vw}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 15vw 24vw;gap:2.4vw;align-items:end;padding-bottom:1.4vw}
 .hero{display:flex;flex-direction:column;gap:.7vw;max-width:52vw}
 .chips{display:flex;gap:.7vw;align-items:center}
 .pill{border-radius:99px;padding:.35vw 1vw;font-size:1vw;font-weight:700}
@@ -120,16 +120,28 @@ header{display:flex;justify-content:space-between;align-items:flex-start}
 .player .help{font-size:1vw;color:var(--dim);margin-top:.6vw}
 .player.loading .big{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(.92);opacity:.7}}
+
+/* photos (Wikimedia Commons, credited on screen) */
+.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.bd .ph{animation:kb 40s ease-in-out infinite alternate;transform-origin:60% 40%}
+@keyframes kb{from{transform:scale(1.04)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+.row .th{position:relative}
+.feature{position:relative;width:15vw;aspect-ratio:4/5;border-radius:7.5vw 7.5vw 1.2vw 1.2vw;overflow:hidden;align-self:end;box-shadow:0 0 0 .18vw var(--gold),0 2vw 4vw rgba(0,0,0,.55)}
+.feature::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 55% at 20% -5%,rgba(255,255,255,.3),transparent 50%);pointer-events:none}
+.credit{position:fixed;right:1.6vw;bottom:.9vw;z-index:2;font-size:.72vw;color:rgba(251,248,241,.55);max-width:40vw;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){.bd .ph{animation:none}}
 @media (prefers-reduced-motion:reduce){.player.loading .big{animation:none}}
 @media (prefers-reduced-motion:reduce){.party.on .big,.party.on~.spark{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.bd .l1,.bd .l2,.bd .l3,.tile.focus *,.tile.focus .poster{animation:none!important}}
 @media (max-width:700px){body{font-size:3vw;overflow:auto}main{height:auto}.stage{grid-template-columns:1fr}.hero{max-width:none}}
 </style>
+<script src="photos/credits.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.01" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="3" result="nb"/><feDisplacementMap in="SourceGraphic" in2="nb" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <div class="bd" aria-hidden="true"><div id="bdA"></div><div id="bdB" style="opacity:0"></div></div>
 <div class="scrim"></div>
+<div class="credit" id="credit"></div>
 <div class="player" id="player" role="dialog" aria-label="Adhkar player"><div class="art" id="plArt"></div><div class="dim"></div><div class="glass card"><div class="ar3" id="plAr" lang="ar"></div><h2 id="plTitle"></h2><div class="by" id="plBy"></div><div class="big" id="plBtn"></div><div class="pbar"><i id="plBar"></i></div><div class="tm"><span id="plCur">0:00</span><span id="plDur">--:--</span></div><div class="help">OK to pause or play · Left and right to skip 15 seconds · Back to close</div></div></div>
 <div class="party" id="party" aria-live="polite"><div class="glass card"><div id="pBig"></div><h2 id="pTitle"></h2><p id="pNote"></p><div class="ar2" lang="ar">بَارَكَ ٱللَّٰهُ فِيك</div></div></div>
 <main>
@@ -147,6 +159,7 @@ header{display:flex;justify-content:space-between;align-items:flex-start}
       <div class="meta"><div class="bar"><i id="bar"></i></div><span id="left"></span></div>
       <div class="adh" id="adh"></div>
     </div>
+    <div class="feature" aria-hidden="true" id="feat"></div>
     <aside class="glass next"><h3>Up next</h3><div id="nextList"></div></aside>
   </section>
   <div>
@@ -186,25 +199,7 @@ const P={
 };
 function rnd(seed){return()=>{seed=(seed*16807)%2147483647;return seed/2147483647}}
 let uidN=0;
-function scene(k,tile){
- const p=P[k],u='s'+(uidN++),r=rnd(k.length*977+13),[bk,bx,by,bc]=p.b;
- let stars='';for(let i=0;i<(p.st||0);i++){const x=r()*1600,y=r()*480,s=r()*1.8+.6;stars+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${s.toFixed(1)}" fill="#fff" opacity="${(r()*.6+.3).toFixed(2)}"/>`}
- const body=bk==='sun'
-  ?`<circle cx="${bx}" cy="${by}" r="260" fill="url(#${u}g)"/><circle cx="${bx}" cy="${by}" r="68" fill="${bc}"/>`
-  :`<circle cx="${bx}" cy="${by}" r="200" fill="url(#${u}g)"/><mask id="${u}m"><rect width="1600" height="900" fill="#fff"/><circle cx="${bx+30}" cy="${by-16}" r="56" fill="#000"/></mask><circle cx="${bx}" cy="${by}" r="60" fill="${bc}" mask="url(#${u}m)"/>`;
- const cloud=(x,y,s)=>`<g fill="#fff" opacity=".75" transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="90" ry="34"/><ellipse cx="60" cy="-22" rx="60" ry="40"/><ellipse cx="-50" cy="-12" rx="50" ry="30"/></g>`;
- const clouds=p.cl?cloud(300,180,1)+cloud(900,120,.8)+cloud(1250,300,.6):'';
- const win=[885,950,1180,1245].map(x=>`<path d="M${x} 770v-62a15 15 0 0 1 30 0v62z"/>`).join('')+`<path d="M1050 800v-92a30 30 0 0 1 60 0v92z"/>`+`<path d="M1062 545v-24a18 18 0 0 1 36 0v24z"/>`;
- const lit=bk==='moon'||k==='sunset'||k==='dawn';
- const tree=(x,y,s)=>`<g fill="${p.t}" transform="translate(${x} ${y}) scale(${s})"><rect x="-6" y="-10" width="12" height="70"/><circle cx="0" cy="-40" r="46"/><circle cx="-34" cy="-14" r="32"/><circle cx="34" cy="-16" r="34"/></g>`;
- const palm=(x,y,s)=>`<g fill="${p.t}" transform="translate(${x} ${y}) scale(${s})"><path d="M-5 80 Q0 0 8 -90 L14 -90 Q8 0 5 80Z"/><path d="M11 -92 Q-60 -130 -120 -80 Q-60 -110 11 -84Z M11 -92 Q80 -135 130 -76 Q70 -108 11 -84Z M11 -92 Q-20 -150 -70 -150 Q-10 -130 11 -86Z M11 -92 Q50 -155 100 -140 Q40 -125 11 -86Z"/></g>`;
- const vb=tile?'740 0 720 900':'0 0 1600 900';
- return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.s[0]}"/><stop offset=".55" stop-color="${p.s[1]}"/><stop offset="1" stop-color="${p.s[2]}"/></linearGradient><radialGradient id="${u}g"><stop offset="0" stop-color="${bc}" stop-opacity=".55"/><stop offset="1" stop-color="${bc}" stop-opacity="0"/></radialGradient></defs>
-<rect width="1600" height="900" fill="url(#${u}s)"/>${stars}${body}
-<g class="l1">${clouds}<path d="M-100 640C200 560 380 600 560 570C760 540 900 610 1100 580C1300 550 1450 600 1700 560V900H-100Z" fill="${p.f}"/></g>
-<g class="l2"><g fill="${p.m}"><rect x="860" y="600" width="440" height="220"/><rect x="930" y="560" width="300" height="45"/><path d="M950 562C950 470 1020 450 1080 395C1140 450 1210 470 1210 562Z"/><rect x="1077" y="352" width="6" height="46"/><path d="M870 602C870 560 895 548 915 528C935 548 960 560 960 602Z"/><path d="M1200 602C1200 560 1225 548 1245 528C1265 548 1290 560 1290 602Z"/><rect x="800" y="400" width="34" height="420"/><path d="M794 404L817 328L840 404Z"/><rect x="790" y="470" width="54" height="12"/><rect x="1326" y="400" width="34" height="420"/><path d="M1320 404L1343 328L1366 404Z"/><rect x="1316" y="470" width="54" height="12"/></g><path d="M1080 326a15 15 0 1 0 13 23a12 12 0 1 1 -13 -23z" fill="#d4af6a"/><g fill="${p.w}" opacity="${lit?1:.55}">${win}</g></g>
-<g class="l3"><path d="M-120 790C200 740 520 770 800 752C1080 732 1340 772 1720 740V900H-120Z" fill="${p.n}"/>${palm(640,760,.95)}${tree(1500,760,.9)}${palm(1560,770,.7)}${tree(180,780,1.1)}${palm(80,790,.8)}</g></svg>`;
-}
+function scene(k,tile){return `<img class="ph" src="photos/${k}${tile?'':'-bg'}.jpg" alt="" decoding="async">`}
 const WEEK=[['Family & rest','Slow family breakfast','Pick clothes and a book for the week'],['Deen & manners','Prophet story and salam practice','Visit family and greet properly'],['Competence','Pouring, zips and buttons','Bake something together'],['Body & strength','Obstacle course and animal walks','Swimming or gymnastics'],['Money & numbers','Sort coins and play shop','Shop trip: pay by yourself'],["Jumu'ah",'Make a card, tidy for Jumu’ah','Masjid with Dad, then the park'],['Adventure','Woods, farm or a new park','Free play outside']];
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const day=new Date().getDay(),W=WEEK[day];
@@ -251,7 +246,7 @@ function show(i,isNow,m){
  const pct=isNow?Math.min(100,Math.max(0,(mm-b[0])/(end-b[0])*100)):0,left=Math.max(0,end-mm);
  $('bar').style.width=pct+'%';
  $('left').textContent=isNow?(left>=60?`${Math.floor(left/60)} hr ${left%60} min left`:`${left} min left`):`Starts at ${fmt(b[0])}`;
- setBackdrop(b[4]);
+ setBackdrop(b[4]);$('feat').innerHTML=scene(b[4],1);{const c=(window.CREDITS||{})[b[4]];$('credit').textContent=c?`Photo: ${c.artist} · ${c.licence} · Wikimedia Commons`:''}
  $('nextList').innerHTML=[1,2,3].map(k=>B[(i+k)%B.length]).map(n=>`<div class="row"><div class="th">${scene(n[4],1)}</div><div><b>${n[1]}</b><span>${fmt(n[0])}${n[5]?' · '+n[5]:''}</span></div></div>`).join('');
 }
 const mins=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};

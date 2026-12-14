@@ -5,12 +5,12 @@ from PIL import Image
 
 UA = "kids-day-firetv/1.0 (https://github.com/BKAY-ai/kids-day-firetv; family TV app build)"
 PHOTOS = {  # time of day -> Commons file
-    "dawn":    "File:Al-Masjid_an-Nabawi.jpg",
-    "morning": "File:Al_Masjid_an_Nabawi.jpg",
-    "noon":    "File:Blue_Mosque_(Istanbul).jpg",
-    "golden":  "File:The_Blue_Mosque_at_sunset.jpg",
-    "sunset":  "File:Madinah_Haram_at_sunset_(2560580351).jpg",
-    "dusk":    "File:Blue_Mosque_Courtyard_Dusk_Wikimedia_Commons.jpg",
+    "dawn":    "File:Al_Masjid_an_Nabawi.jpg",                          # Nabawi umbrellas, golden low sun
+    "morning": "File:Al-Masjid_an-Nabawi.jpg",                          # Nabawi wall, early clear sky
+    "noon":    "File:The_Blue_Mosque_at_sunset.jpg",                    # Blue Mosque, bright sea and sky
+    "golden":  "File:Madinah_Haram_at_sunset_(2560580351).jpg",         # Nabawi green dome, afternoon light
+    "sunset":  "File:Blue_Mosque_Courtyard_Dusk_Wikimedia_Commons.jpg", # Blue Mosque courtyard lit at blue hour
+    "dusk":    "File:The_Enlightened_City.jpg",                         # Nabawi lit up at night
     "night":   "File:The_Enlightened_City.jpg",
 }
 OUT = "app/src/main/assets/photos"
