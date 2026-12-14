@@ -12,3 +12,8 @@ The app checks a sticker feed (`stickers.json` in this repo) every 90 seconds.
 Each sticker looks like:
 `{"id":"7","kid":"Leyla","type":"star","note":"Tidied every toy away","at":"2026-12-14T13:55:00Z"}`
 Types: star, heart, moon, sun, medal, lantern. Counts reset every Monday.
+
+## Self-update
+The app fetches `app/src/main/assets/index.html` from this repo on start, on return to the app,
+and every hour, keeping the last good copy for offline use. Design changes therefore reach the TV
+without reinstalling. New pictures, fonts or sounds (anything else in `assets/`) still need a reinstall.
