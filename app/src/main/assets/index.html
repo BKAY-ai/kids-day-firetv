@@ -102,6 +102,19 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 .party.on~.spark{animation:fly 2s ease-out forwards}
 @keyframes fly{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
 @media (prefers-reduced-motion:reduce){.party.on .bigb,.party.on~.spark{animation:none}}
+
+/* pink background: darken the bottom so cards and text stay readable */
+.art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.15) 45%,rgba(0,0,0,.62) 100%)}
+:root{--card:rgba(25,0,25,.38);--cardf:rgba(25,0,25,.6);--dim:rgba(255,255,255,.82)}
+.tabs{background:rgba(0,0,0,.22)}
+.tab.on{background:rgba(255,255,255,.28)}
+.clock b{color:#fff}
+.player .art2{opacity:1}
+.player::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:0}
+.player .box{z-index:1}
+.party .box{background:rgba(40,0,40,.92)}
+.yahya{color:var(--yahya)}
+:root{--yahya:#9fd8ff;--leyla:#ffd1e6;--gold:#ffd56b}
 </style>
 </head>
 <body>
@@ -230,7 +243,7 @@ const mine=k=>{const ws=weekStart();return STICKERS.filter(x=>x.kid===k&&new Dat
 
 // ---- artwork ------------------------------------------------------------------
 let artNow=null,artFront='artA';
-function setArt(k){if(k===artNow)return;artNow=k;const back=artFront==='artA'?'artB':'artA';$(back).src=`art/${k}.jpg`;$(back).style.opacity=1;$(artFront).style.opacity=0;artFront=back}
+function setArt(k){k='pink';if(k===artNow)return;artNow=k;const back=artFront==='artA'?'artB':'artA';$(back).src=`art/${k}.jpg`;$(back).style.opacity=1;$(artFront).style.opacity=0;artFront=back}
 
 // ---- pages ---------------------------------------------------------------------
 const TABS=[['today','Today','today'],['plan','Plan','list'],['week','Week','grid'],['adhkar','Adhkar','crescent']];
@@ -285,7 +298,7 @@ audio.addEventListener('timeupdate',()=>{$('plCur').textContent=t2(audio.current
 audio.addEventListener('ended',closePlayer);
 audio.addEventListener('error',()=>{$('plBy').textContent='Could not load the recording. Check the TV is online.';plState()});
 function openPlayer(id){const a=ADH.find(x=>x.id===id);if(!a)return;playing=a;
- $('plArt').src=`art/${a.art}.jpg`;$('plAr').textContent=a.ar;$('plTitle').textContent=a.t;$('plBy').textContent='Recited by Mishary Alafasy';
+ $('plArt').src='art/pink.jpg';$('plAr').textContent=a.ar;$('plTitle').textContent=a.t;$('plBy').textContent='Recited by Mishary Alafasy';
  $('plBar').style.width='0';$('plCur').textContent='0:00';$('plDur').textContent='--:--';$('player').classList.add('on');
  if(audio.src!==a.u)audio.src=a.u;audio.currentTime=0;audio.play().catch(plState);plState()}
 function closePlayer(){audio.pause();playing=null;$('player').classList.remove('on');arm()}

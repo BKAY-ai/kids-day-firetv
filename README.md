@@ -1,6 +1,6 @@
 # Yahya & Leyla's Day — Fire TV app
 
-The routine page; background artwork comes from `tools/make_art.py`.
+The routine page; background is `art/pink.jpg` (ISO Republic, free to use).
 The routine page (`app/src/main/assets/index.html`) wrapped as a Fire TV app.
 It runs full screen, keeps the screen awake, and the remote's arrows, OK and Back all work.
 
