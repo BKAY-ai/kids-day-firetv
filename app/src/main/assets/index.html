@@ -398,6 +398,7 @@ function drawJars(list){
   return `<div class="glass jar"><b>${k}</b>${mine.length?`<div class="row2">${icons}</div>`:'<span class="none">No stickers yet</span>'}<span class="n">${mine.length}</span></div>`}).join('');
 }
 const queue=[];let partying=false;
+const dingSound=new Audio('sounds/sticker.mp3');dingSound.preload='auto';dingSound.volume=.9;
 function celebrate(){
  if(partying||!queue.length)return;partying=true;const x=queue.shift();
  $('pBig').innerHTML=`<div class="big">${badge(x.type)}</div>`;
@@ -405,6 +406,7 @@ function celebrate(){
  document.querySelectorAll('.spark').forEach(e=>e.remove());
  for(let i=0;i<28;i++){const e=document.createElement('i');e.className='spark';e.style.left='50%';e.style.top='45%';const a=Math.random()*6.28,r=20+Math.random()*30;e.style.setProperty('--dx',Math.cos(a)*r+'vw');e.style.setProperty('--dy',Math.sin(a)*r+'vh');e.style.background=['#d4af6a','#fff','#f28aa0','#5fd3a6'][i%4];document.body.appendChild(e)}
  $('party').classList.add('on');
+ try{dingSound.currentTime=0;dingSound.play().catch(()=>{})}catch(e){}
  setTimeout(()=>{$('party').classList.remove('on');setTimeout(()=>{partying=false;celebrate()},900)},9000);
 }
 let seen=null;
