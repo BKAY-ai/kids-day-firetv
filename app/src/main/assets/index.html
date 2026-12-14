@@ -115,6 +115,15 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 .party .box{background:rgba(40,0,40,.92)}
 .yahya{color:var(--yahya)}
 :root{--yahya:#9fd8ff;--leyla:#ffd1e6;--gold:#ffd56b}
+
+.dlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55vw 1.2vw;margin-top:1.1vw}
+.card.dua{min-height:0;padding:.55vw 1.1vw;flex-direction:row;align-items:center;gap:.9vw;border-radius:1.1vw}
+.card.dua .no{flex:none;width:2.2vw;height:2.2vw;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:1vw;font-weight:800}
+.card.dua .dt{flex:1;font-size:1.2vw;font-weight:700;line-height:1.2}
+.card.dua .rep{flex:none;background:var(--gold);color:#1d1503;font-size:.95vw;font-weight:800;padding:.2vw .6vw;border-radius:99px}
+.card.dua.focus{transform:scale(1.04)}
+.player .ar{font-size:3.6vw!important;max-width:80vw;line-height:1.4}
+.player h2{font-size:3.4vw!important}
 </style>
 </head>
 <body>
@@ -146,16 +155,15 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
   </section>
 
   <section class="page" id="p-adhkar">
-    <h1>Adhkar</h1>
-    <div class="sub">Recited by Mishary Alafasy</div>
-    <div class="label">Choose one and press OK</div>
-    <div class="cards" id="adhCards"></div>
+    <h1 id="adhTitle">Adhkar</h1>
+    <div class="sub" id="adhSub"></div>
+    <div id="adhBody"></div>
   </section>
 
   <div class="hint" id="hint"></div>
 </main>
 
-<div class="player" id="player" role="dialog" aria-label="Adhkar player"><img class="art2" id="plArt" alt=""><div class="box"><div class="ar" id="plAr" lang="ar"></div><h2 id="plTitle"></h2><div class="by" id="plBy"></div><div class="btn" id="plBtn"></div><div class="pb"><i id="plBar"></i></div><div class="tm"><span id="plCur">0:00</span><span id="plDur">--:--</span></div><div class="help">OK pause or play · ◀ ▶ skip 15 seconds · Back close</div></div></div>
+<div class="player" id="player" role="dialog" aria-label="Adhkar player"><img class="art2" id="plArt" alt=""><div class="box"><div class="ar" id="plAr" lang="ar"></div><h2 id="plTitle"></h2><div class="by" id="plBy"></div><div class="btn" id="plBtn"></div><div class="pb"><i id="plBar"></i></div><div class="tm"><span id="plCur">0:00</span><span id="plDur">--:--</span></div><div class="help">OK pause or play · ◀ ▶ previous or next dua · Back close</div></div></div>
 <div class="party" id="party" aria-live="polite"><div class="box"><div id="pBig"></div><h2 id="pTitle"></h2><p id="pNote"></p><div class="ar" lang="ar">بَارَكَ ٱللَّٰهُ فِيك</div></div></div>
 
 <script>
@@ -216,15 +224,58 @@ const fmt=m=>{const h=Math.floor(m/60)%24;return `${(h%12)||12}:${String(m%60).p
 const mins=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 function curIndex(m){if(m<B[0][0])return B.length-1;let k=0;for(let i=0;i<B.length;i++)if(m>=B[i][0])k=i;return k}
 
-// ---- adhkar (Mishary Alafasy, streamed from archive.org via MakkahLive) -----
-const AU='https://archive.org/download/makkah-live.-net-athkar-01/MakkahLive.Net_athkar_';
-const ADH=[
- {id:'wake',t:'Waking up',ar:'أَذْكَارُ ٱلِاسْتِيقَاظ',u:AU+'01.mp3',art:'dawn',from:360,to:420},
- {id:'morning',t:'Morning adhkar',ar:'أَذْكَارُ ٱلصَّبَاح',u:AU+'03.mp3',art:'day',from:420,to:705},
- {id:'evening',t:'Evening adhkar',ar:'أَذْكَارُ ٱلْمَسَاء',u:AU+'04.mp3',art:'maghrib',from:750,to:1095},
- {id:'sleep',t:'Before sleep',ar:'أَذْكَارُ ٱلنَّوْم',u:AU+'11.mp3',art:'night',from:1095,to:1440}
+// ---- adhkar: Hisn al-Muslim, one recording per dua (audio from hisnmuslim.com) ----
+const HA='https://www.hisnmuslim.com/audio/ar/';
+// [id, short English name, opening Arabic words, times to say it]
+const CH=[
+ {id:'wake',t:'Waking up',ar:'أَذْكَارُ ٱلِاسْتِيقَاظ',d:[
+  [1,'Thank Allah for waking us up','الْحَمْدُ للَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا',1],
+  [2,'La ilaha illallah, on waking at night','لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَريكَ لَهُ',1],
+  [3,'Thanks for a healthy body','الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي فِي جَسَدِي',1],
+  [4,'Last ayat of Al Imran','إِنَّ فِي خَلْقِ السَّمَوَاتِ وَالأَرْضِ',1]]},
+ {id:'morning',t:'Morning & evening',ar:'أَذْكَارُ ٱلصَّبَاحِ وَٱلْمَسَاء',d:[
+  [75,'Ayat al-Kursi','اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ',1],
+  [76,'The three Quls','قُلْ هُوَ اللَّهُ أَحَدٌ',3],
+  [77,'The kingdom belongs to Allah','أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ',1],
+  [78,'By You we live and die','اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا',1],
+  [79,'The best way to ask forgiveness','اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلاَّ أَنْتَ',1],
+  [80,'I call You to witness','اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ',4],
+  [81,'Every blessing is from You','اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ',1],
+  [82,'Health for my body, hearing and sight','اللَّهُمَّ عَافِنِي فِي بَدَنِي',3],
+  [83,'Allah is enough for me','حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ',1],
+  [84,'Forgiveness and wellbeing','اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ',1],
+  [85,'Knower of the seen and unseen','اللَّهُمَّ عَالِمَ الغَيْبِ وَالشَّهَادَةِ',1],
+  [86,'Bismillah, nothing can harm','بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ',3],
+  [87,'Pleased with Allah as my Lord','رَضِيتُ بِاللَّهِ رَبَّاً',3],
+  [88,'O Ever-Living, put my affairs right','يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغيثُ',1],
+  [89,'The good of this day','أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ',1],
+  [90,'On the fitrah of Islam','أَصْبَحْنا عَلَى فِطْرَةِ الْإِسْلاَمِ',1],
+  [91,'SubhanAllahi wa bihamdihi','سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',100],
+  [92,'La ilaha illallah wahdahu','لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ',10],
+  [93,'La ilaha illallah, one hundred times','لاَ إِلَهَ إِلاَّ اللَّهُ، وَحْدَهُ لاَ شَرِيكَ لَهُ',100],
+  [94,'As many as His creation','سُبْحَانَ اللَّهِ وَبِحَمْدِهِ عَدَدَ خَلْقِهِ',3],
+  [95,'Useful knowledge and good provision','اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً',1],
+  [96,'Astaghfirullah','أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ',100],
+  [97,"Allah's perfect words",'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ',3],
+  [98,'Salawat on the Prophet ﷺ','اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبَيِّنَا مُحَمَّدٍ',10]]},
+ {id:'sleep',t:'Bedtime',ar:'أَذْكَارُ ٱلنَّوْم',d:[
+  [99,'Blow in hands, read the three Quls','يَجْمَعُ كَفَّيْهِ ثُمَّ يَنْفُثُ فِيهِمَا',3],
+  [100,'Ayat al-Kursi','اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ',1],
+  [101,'Last two ayat of Al-Baqarah','آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ',1],
+  [102,'In Your name I lie down','بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي',1],
+  [103,'You created my soul','اللَّهُمَّ إِنَّكَ خَلَقْتَ نَفْسِي',1],
+  [104,'Protect me on the Day of Rising','اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ',1],
+  [105,'In Your name I die and live','بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',1],
+  [106,'SubhanAllah, Alhamdulillah, Allahu akbar','سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَاللَّهُ أَكْبَرُ',1],
+  [107,'Lord of the seven heavens','اللَّهُمَّ رَبَّ السَّمَوَاتِ السَّبْعِ',1],
+  [108,'Who fed us and gave us drink','الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا',1],
+  [109,'Knower of the seen and unseen','اللَّهُمَّ عَالِمَ الغَيْبِ وَالشَّهَادَةِ',1],
+  [110,'Surah As-Sajdah and Al-Mulk','الم تَنْزِيلُ السَّجْدَة، وَتَبَارَكَ الَّذي بِيَدِهِ الْمُلْكُ',1],
+  [111,'I hand myself over to You','اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ',1]]}
 ];
-const suggested=()=>{const m=mins();const k=ADH.findIndex(a=>m>=a.from&&m<a.to);return k<0?3:k};
+const suggested=()=>{const m=mins();return m>=360&&m<420?0:m>=420&&m<1095?1:2};
+const timesTxt=n=>n===1?'Once':n===2?'Twice':n+' times';
+let adhCh=null; // null = chapter list, else index into CH
 
 // ---- stickers ----------------------------------------------------------------
 const FEED='https://api.github.com/repos/BKAY-ai/kids-day-firetv/contents/stickers.json';
@@ -251,13 +302,15 @@ $('tabs').innerHTML=TABS.map(([id,l,ic])=>`<button class="tab" data-t="${id}">${
 const tabEls=[...$('tabs').children];
 let tab=0,zone='content',ci=0; // zone: 'tabs' or 'content'
 function cardsOf(){return [...document.querySelectorAll(`#p-${TABS[tab][0]} .card`)]}
+const cols=()=>tab===3&&adhCh!==null?3:99;
 function paintFocus(){
  tabEls.forEach((t,i)=>{t.classList.toggle('on',i===tab);t.classList.toggle('focus',zone==='tabs'&&i===tab)});
  document.querySelectorAll('.card.focus').forEach(c=>c.classList.remove('focus'));
  const cs=cardsOf();if(zone==='content'&&cs.length){ci=Math.max(0,Math.min(cs.length-1,ci));cs[ci].classList.add('focus')}
- $('hint').textContent=zone==='tabs'?'◀ ▶ change page   ▼ go down   Back home':(cs.length?'◀ ▶ move   OK select   ▲ pages':'▲ pages   Back home');
+ $('hint').textContent=zone==='tabs'?'◀ ▶ change page   ▼ go down   Back home':tab===3&&adhCh!==null?'◀ ▶ ▲ ▼ move   OK play   Back chapters':(cs.length?'◀ ▶ move   OK select   ▲ pages':'▲ pages   Back home');
 }
-function setTab(i){tab=(i+TABS.length)%TABS.length;document.querySelectorAll('.page').forEach((p,k)=>p.classList.toggle('on',k===tab));ci=tab===3?suggested():0;render(true)}
+function setTab(i){tab=(i+TABS.length)%TABS.length;document.querySelectorAll('.page').forEach((p,k)=>p.classList.toggle('on',k===tab));if(tab===3&&adhCh===null)ci=suggested();else ci=0;render(true)}
+function openChapter(k){adhCh=k;ci=0;if(tab!==3){tab=3;document.querySelectorAll('.page').forEach((p,j)=>p.classList.toggle('on',j===3))}zone='content';render(true)}
 
 let last='';
 function render(force){
@@ -274,18 +327,23 @@ function render(force){
  const end=i<B.length-1?B[i+1][0]:B[0][0]+1440,mm=(i===B.length-1&&m<B[0][0])?m+1440:m,left=Math.max(0,end-mm);
  $('sSub').textContent=`${b[2]} · ${left>=60?Math.floor(left/60)+' hr '+(left%60)+' min':left+' min'} left`;
  $('sBar').style.width=Math.min(100,Math.max(0,(mm-b[0])/(end-b[0])*100))+'%';
- const n=B[(i+1)%B.length],a=ADH[suggested()];
+ const n=B[(i+1)%B.length],sg=suggested(),a=CH[sg];
  const kid=(k,c)=>{const s=mine(k);return `<button class="card"><div class="top"><span class="nm" style="color:${c}">${k}</span><span class="tag">Stickers this week</span></div><div class="big">${s.length}</div><div class="badges">${s.slice(-6).map(x=>badge(x.type)).join('')||'<span class="k">None yet. Be kind, be brave!</span>'}</div></button>`};
  $('cards').innerHTML=kid('Yahya','var(--yahya)')+kid('Leyla','var(--leyla)')+
   `<button class="card"><div class="top"><span class="nm">Up next</span>${n[5]?`<span class="salah">${n[5]}</span>`:''}</div><div class="k">Starts</div><div class="big">${fmt(n[0])}</div><div class="ln">${ico(n[3])}${esc(n[1])}</div></button>`+
-  `<button class="card" data-adh="${a.id}"><div class="top"><span class="nm" style="color:var(--gold)">${a.t}</span></div><div class="k">Press OK to listen</div><div class="play">${PLAY}</div></button>`;
+  `<button class="card" data-ch="${sg}"><div class="top"><span class="nm" style="color:var(--gold)">${a.t}</span><span class="tag">${a.d.length} duas</span></div><div class="k" lang="ar" style="font-family:Amiri,serif;font-size:1.8vw;color:var(--gold)">${a.ar}</div><div class="k">Press OK to open</div></button>`;
  // plan
  $('plan').innerHTML=B.map((x,k)=>`<div class="pr ${k===i?'now':k<i&&m>=B[0][0]?'past':''}"><span class="t">${fmt(x[0])}</span><b>${esc(x[1])}</b>${x[5]?`<span class="salah">${x[5]}</span>`:'<span></span>'}</div>`).join('');
  // week (Monday first)
  $('week').innerHTML=[1,2,3,4,5,6,0].map(k=>`<div class="wd ${k===day?'today':''}"><div class="d">${DAYS[k]}</div><div class="th">${WEEK[k][0]}</div><div class="k">Morning</div><div class="v">${WEEK[k][1]}</div><div class="k">Afternoon</div><div class="v">${WEEK[k][2]}</div></div>`).join('');
  // adhkar
- const sg=suggested();
- $('adhCards').innerHTML=ADH.map((x,k)=>`<button class="card" data-adh="${x.id}"><div class="top"><span class="nm" style="${k===sg?'color:var(--gold)':''}">${x.t}</span></div><div class="k" lang="ar" style="font-family:Amiri,serif;font-size:1.8vw;color:var(--gold)">${x.ar}</div><div class="play">${PLAY}</div></button>`).join('');
+ if(adhCh===null){
+  $('adhTitle').textContent='Adhkar';$('adhSub').textContent='Pick a chapter, then play one dua at a time';
+  $('adhBody').innerHTML='<div class="label" style="margin-top:6vw">Chapters</div><div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+CH.map((x,k)=>`<button class="card" data-ch="${k}"><div class="top"><span class="nm" style="${k===sg?'color:var(--gold)':''}">${x.t}</span><span class="tag">${x.d.length} duas</span></div><div class="k" lang="ar" style="font-family:Amiri,serif;font-size:2vw;color:var(--gold)">${x.ar}</div>${k===sg?'<div class="k">Now is a good time</div>':''}</button>`).join('')+'</div>';
+ }else{
+  const c=CH[adhCh];$('adhTitle').textContent=c.t;$('adhSub').textContent=`${c.d.length} duas · OK plays one, then it carries on to the next`;
+  $('adhBody').innerHTML='<div class="dlist">'+c.d.map((x,k)=>`<button class="card dua" data-dua="${k}"><span class="no">${k+1}</span><span class="dt">${esc(x[1])}</span>${x[3]>1?`<span class="rep">×${x[3]}</span>`:''}</button>`).join('')+'</div>';
+ }
  paintFocus();
 }
 
@@ -295,39 +353,41 @@ const t2=s=>isFinite(s)?`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart
 const plState=()=>{$('plBtn').innerHTML=audio.paused?PLAY:PAUSE};
 audio.addEventListener('playing',plState);audio.addEventListener('pause',plState);
 audio.addEventListener('timeupdate',()=>{$('plCur').textContent=t2(audio.currentTime);$('plDur').textContent=t2(audio.duration);$('plBar').style.width=(audio.duration?audio.currentTime/audio.duration*100:0)+'%'});
-audio.addEventListener('ended',closePlayer);
-audio.addEventListener('error',()=>{$('plBy').textContent='Could not load the recording. Check the TV is online.';plState()});
-function openPlayer(id){const a=ADH.find(x=>x.id===id);if(!a)return;playing=a;
- $('plArt').src='art/pink.jpg';$('plAr').textContent=a.ar;$('plTitle').textContent=a.t;$('plBy').textContent='Recited by Mishary Alafasy';
+audio.addEventListener('ended',()=>{if(!playing)return;const c=CH[playing.ch];if(playing.i<c.d.length-1)setTimeout(()=>{if(playing)playDua(playing.ch,playing.i+1)},1200);else closePlayer()});
+audio.addEventListener('error',()=>{$('plBy').textContent='Could not load this dua. Check the TV is online.';$('plBtn').innerHTML=PLAY});
+function playDua(chI,i){const c=CH[chI],x=c.d[i];if(!x)return;playing={ch:chI,i};ci=i;
+ $('plArt').src='art/pink.jpg';$('plAr').textContent=x[2];$('plTitle').textContent=x[1];
+ $('plBy').textContent=`${c.t} · ${i+1} of ${c.d.length} · say it ${timesTxt(x[3]).toLowerCase()}`;
  $('plBar').style.width='0';$('plCur').textContent='0:00';$('plDur').textContent='--:--';$('player').classList.add('on');
- if(audio.src!==a.u)audio.src=a.u;audio.currentTime=0;audio.play().catch(plState);plState()}
+ audio.src=HA+x[0]+'.mp3';audio.currentTime=0;audio.play().catch(plState);plState()}
 function closePlayer(){audio.pause();playing=null;$('player').classList.remove('on');arm()}
 
 // ---- remote ------------------------------------------------------------------------
 function home(){zone='content';setTab(0)}
 let idle;const arm=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(!playing&&(tab!==0||zone!=='content'))home()},60000)};
-window.tvBack=()=>{if(playing){closePlayer();return true}if(tab!==0||zone==='tabs'){home();return true}return false};
+window.tvBack=()=>{if(playing){closePlayer();render(true);return true}if(tab===3&&adhCh!==null){const k=adhCh;adhCh=null;ci=k;zone='content';render(true);return true}if(tab!==0||zone==='tabs'){home();return true}return false};
 document.addEventListener('keydown',e=>{
  const k=e.key;
  if(playing){
   if(k==='Enter'||k===' '||k==='MediaPlayPause'){e.preventDefault();audio.paused?audio.play():audio.pause()}
-  else if(k==='ArrowRight'||k==='MediaFastForward'){e.preventDefault();audio.currentTime=Math.min((audio.duration||1e9)-1,audio.currentTime+15)}
-  else if(k==='ArrowLeft'||k==='MediaRewind'){e.preventDefault();audio.currentTime=Math.max(0,audio.currentTime-15)}
+  else if(k==='ArrowRight'||k==='MediaFastForward'||k==='MediaTrackNext'){e.preventDefault();const c=CH[playing.ch];if(playing.i<c.d.length-1)playDua(playing.ch,playing.i+1)}
+  else if(k==='ArrowLeft'||k==='MediaRewind'||k==='MediaTrackPrevious'){e.preventDefault();if(playing.i>0)playDua(playing.ch,playing.i-1);else{audio.currentTime=0}}
   else if(k==='Escape'||k==='Backspace'){e.preventDefault();closePlayer()}
   return;
  }
  const cs=cardsOf();
- if(k==='ArrowUp'){e.preventDefault();zone='tabs'}
- else if(k==='ArrowDown'){e.preventDefault();zone='content'}
+ const C=cols();
+ if(k==='ArrowUp'){e.preventDefault();if(zone==='content'&&C<99&&ci>=C)ci-=C;else zone='tabs'}
+ else if(k==='ArrowDown'){e.preventDefault();if(zone==='tabs')zone='content';else if(C<99&&ci+C<cs.length)ci+=C}
  else if(k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();const d=k==='ArrowRight'?1:-1;
   if(zone==='tabs')setTab(tab+d);else if(cs.length)ci=Math.max(0,Math.min(cs.length-1,ci+d));}
  else if(k==='Enter'||k===' '){e.preventDefault();
-  if(zone==='tabs')zone='content';else{const c=cs[ci];if(c&&c.dataset.adh)openPlayer(c.dataset.adh)}}
+  if(zone==='tabs')zone='content';else{const c=cs[ci];if(!c);else if(c.dataset.dua!==undefined)playDua(adhCh,+c.dataset.dua);else if(c.dataset.ch!==undefined)openChapter(+c.dataset.ch)}}
  else if(k==='Escape'||k==='Backspace'){e.preventDefault();window.tvBack()}
  paintFocus();arm();
 });
 document.addEventListener('click',e=>{const t=e.target.closest('.tab');if(t){zone='tabs';setTab(tabEls.indexOf(t));return}
- const c=e.target.closest('.card');if(c&&c.dataset.adh)openPlayer(c.dataset.adh)});
+ const c=e.target.closest('.card');if(!c)return;if(c.dataset.dua!==undefined)playDua(adhCh,+c.dataset.dua);else if(c.dataset.ch!==undefined)openChapter(+c.dataset.ch)});
 
 // ---- sticker celebration ------------------------------------------------------------
 const ding=new Audio('sounds/sticker.mp3');ding.preload='auto';ding.volume=.9;
