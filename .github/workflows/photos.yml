@@ -1,0 +1,23 @@
+name: Fetch candidate photos
+on: workflow_dispatch
+permissions: { contents: write }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null
+      - name: Download and shrink
+        run: |
+          mkdir -p cand
+          for id in rzzS0_pMsD0 KvQ8sir6X-s Qec3HPaHWTI rxk0urG5ZLc YpMYTuKTglA Bh_NL4I4GI0 EwcvNe53bdM myy2_CazPR8 7_COgbItdkQ x2-vCtkTMCg Hg_koKjuThY gyKmF0vnfBs YplrsxgzMCI ECctP9oPtio _yIL7wypkXM ODhs5AOxlpY KNQutiIL9WY R35SmnzDv30 bTqiAPbaXKc fF8ZCHdYogg; do
+            curl -sSL -o "cand/$id.jpg" "https://unsplash.com/photos/$id/download?force=true&w=2400" || echo "fail $id"
+            convert "cand/$id.jpg" -resize 1920x1080^ -strip -quality 80 "cand/$id.jpg" || echo "bad $id"
+          done
+          ls -la cand
+          montage cand/*.jpg -auto-orient -thumbnail 480x320 -set label '%t' -pointsize 22 -geometry +6+6 -tile 5x -background '#222' -fill white cand/_sheet.jpg
+      - name: Commit to photo-candidates branch
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git checkout -b photo-candidates
+          git add cand && git commit -qm "Candidate photos" && git push -f origin photo-candidates
