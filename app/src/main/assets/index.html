@@ -137,6 +137,14 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 .player .box{max-height:94vh}
 .player .btn{width:5vw!important;height:5vw!important;margin:.6vw 0!important}
 .player .btn svg{width:2vw!important;height:2vw!important}
+
+#p-today{position:relative}
+.hadith{position:absolute;right:0;top:2.6vw;width:34vw;background:rgba(25,0,25,.42);border-radius:1.8vw;padding:1.5vw 1.8vw;display:flex;flex-direction:column;gap:.6vw}
+.hadith .hl{font-size:1.15vw;font-weight:800;color:var(--gold);letter-spacing:.02em}
+.hadith .ha{font-family:Amiri,serif;font-size:2.3vw;color:var(--gold);direction:rtl;text-align:right;line-height:1.6}
+.hadith .he{font-size:1.6vw;font-weight:700;line-height:1.35}
+.hadith .hr{font-size:1.05vw;color:var(--dim)}
+#today,.status,.sub,.bar,.hijri{max-width:56vw}
 </style>
 </head>
 <body>
@@ -153,6 +161,7 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
     <div class="hijri"><span id="hijriEn"></span><span id="hijriAr" lang="ar"></span></div>
     <div class="status"><span id="sIcon"></span><b id="sTitle"></b><span id="sSalah"></span></div>
     <div class="sub" id="sSub"></div>
+    <aside class="hadith" id="hadith"><div class="hl">Hadith of the day</div><div class="ha" id="hAr" lang="ar"></div><div class="he" id="hEn"></div><div class="hr" id="hRef"></div></aside>
     <div class="bar"><i id="sBar"></i></div>
     <div class="label" id="cardsLabel">Today</div>
     <div class="cards" id="cards"></div>
@@ -339,6 +348,42 @@ function hijri(d){
   return {en:`${day} ${HM[mon-1]} ${yr} AH`,ar};
  }catch(e){return null}
 }
+
+// ---- Hadith of the day: short, well-known authentic hadith for children (English in simple words) ----
+// [Arabic (only the short, famous ones), English, reference]
+const HADITH=[
+ ['إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ','Actions are judged by their intentions.','Bukhari 1, Muslim 1907'],
+ ['تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ','Smiling at your brother is a charity.','Tirmidhi 1956'],
+ ['الْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ','A kind word is a charity.','Bukhari 2989, Muslim 1009'],
+ ['لَا تَغْضَبْ','A man asked for advice. The Prophet ﷺ said: "Do not get angry."','Bukhari 6116'],
+ ['مَنْ لَا يَرْحَمُ لَا يُرْحَمُ','Whoever is not merciful to others will not be shown mercy.','Bukhari 5997, Muslim 2318'],
+ ['','None of you truly believes until he loves for his brother what he loves for himself.','Bukhari 13, Muslim 45'],
+ ['','The strong person is not the one who wins a fight, but the one who controls himself when he is angry.','Bukhari 6114, Muslim 2609'],
+ ['','Whoever believes in Allah and the Last Day should say something good or stay quiet.','Bukhari 6018, Muslim 47'],
+ ['الطُّهُورُ شَطْرُ الْإِيمَانِ','Being clean is half of faith.','Muslim 223'],
+ ['خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ','The best of you are those who learn the Quran and teach it.','Bukhari 5027'],
+ ['تَهَادَوْا تَحَابُّوا','Give each other gifts and you will love each other.','Al-Adab al-Mufrad 594'],
+ ['','Say Bismillah, eat with your right hand, and eat from what is in front of you.','Bukhari 5376, Muslim 2022'],
+ ['','He is not one of us who is not kind to our young and does not respect our elders.','Tirmidhi 1919'],
+ ['','Allah is gentle and loves gentleness in everything.','Bukhari 6927, Muslim 2593'],
+ ['','The deeds Allah loves most are the ones done every day, even if they are small.','Bukhari 6464, Muslim 783'],
+ ['أَفْشُوا السَّلَامَ بَيْنَكُمْ','Spread salam between you.','Muslim 54'],
+ ['يَسِّرُوا وَلَا تُعَسِّرُوا','Make things easy and do not make them hard.','Bukhari 69, Muslim 1734'],
+ ['','Whoever does not thank people has not thanked Allah.','Abu Dawud 4811, Tirmidhi 1954'],
+ ['','Who deserves my kindness most? "Your mother, then your mother, then your mother, then your father."','Bukhari 5971, Muslim 2548'],
+ ['الْحَيَاءُ لَا يَأْتِي إِلَّا بِخَيْرٍ','Shyness and modesty bring nothing but good.','Bukhari 6117, Muslim 37'],
+ ['','Allah does not look at your faces or your bodies, but at your hearts and your actions.','Muslim 2564'],
+ ['','Feed the hungry and visit the sick.','Bukhari 5649'],
+ ['','A Muslim is someone whose words and hands do not hurt other people.','Bukhari 10, Muslim 40'],
+ ['كُلُّ مَعْرُوفٍ صَدَقَةٌ','Every good deed is a charity.','Bukhari 6021, Muslim 1005'],
+ ['احْفَظِ اللَّهَ يَحْفَظْكَ','Remember Allah and He will look after you.','Tirmidhi 2516'],
+ ['','The giving hand is better than the taking hand.','Bukhari 1429, Muslim 1033'],
+ ['','Never think any good deed is too small, even meeting your brother with a happy face.','Muslim 2626'],
+ ['','When you sneeze, say "Alhamdulillah".','Bukhari 6224'],
+ ['','The best of you are those with the best manners.','Bukhari 3559, Muslim 2321'],
+ ['','Removing something harmful from the path is a charity.','Muslim 1009']
+];
+function hadithToday(d){const start=new Date(d.getFullYear(),0,0);const n=Math.floor((d-start)/864e5);return HADITH[n%HADITH.length]}
 // ---- artwork ------------------------------------------------------------------
 let artNow=null,artFront='artA';
 function setArt(k){k='pink';if(k===artNow)return;artNow=k;const back=artFront==='artA'?'artB':'artA';$(back).src=`art/${k}.jpg`;$(back).style.opacity=1;$(artFront).style.opacity=0;artFront=back}
@@ -369,6 +414,7 @@ function render(force){
  if(!force&&key===last){paintFocus();return}last=key;
  // today
  $('today').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+ {const h=hadithToday(d);$('hAr').textContent=h[0];$('hAr').style.display=h[0]?'':'none';$('hEn').textContent=h[1];$('hRef').textContent=h[2]}
  {const h=hijri(d);$('hijriEn').textContent=h?h.en:'';$('hijriAr').textContent=h?h.ar:''}
  $('sIcon').innerHTML=ico(b[3]);$('sTitle').textContent='Now: '+b[1];
  $('sSalah').innerHTML=b[5]?`<span class="salah">${b[5]}</span>`:'';
