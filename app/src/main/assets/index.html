@@ -122,12 +122,21 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 .card.dua .dt{flex:1;font-size:1.2vw;font-weight:700;line-height:1.2}
 .card.dua .rep{flex:none;background:var(--gold);color:#1d1503;font-size:.95vw;font-weight:800;padding:.2vw .6vw;border-radius:99px}
 .card.dua.focus{transform:scale(1.04)}
-.player .ar{font-size:3.6vw!important;max-width:80vw;line-height:1.4}
+.player .ar{max-width:84vw}
 .player h2{font-size:3.4vw!important}
 
 .hijri{display:flex;align-items:baseline;gap:1.4vw;margin-top:.5vw}
 #hijriEn{font-size:1.9vw;font-weight:700;color:var(--gold)}
 #hijriAr{font-family:Amiri,serif;font-size:2.1vw;color:var(--gold);direction:rtl}
+
+.player .box{max-width:84vw;gap:.8vw}
+.player .ar{line-height:1.7!important;max-height:44vh;overflow:hidden;max-width:84vw}
+.player .tr{font-size:1.25vw;color:var(--dim);font-style:italic;max-width:70vw}
+.player .en{color:#fff;max-width:72vw;line-height:1.4;max-height:17vh;overflow:hidden}
+.player h2{font-size:2.3vw!important}
+.player .box{max-height:94vh}
+.player .btn{width:5vw!important;height:5vw!important;margin:.6vw 0!important}
+.player .btn svg{width:2vw!important;height:2vw!important}
 </style>
 </head>
 <body>
@@ -168,7 +177,7 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
   <div class="hint" id="hint"></div>
 </main>
 
-<div class="player" id="player" role="dialog" aria-label="Adhkar player"><img class="art2" id="plArt" alt=""><div class="box"><div class="ar" id="plAr" lang="ar"></div><h2 id="plTitle"></h2><div class="by" id="plBy"></div><div class="btn" id="plBtn"></div><div class="pb"><i id="plBar"></i></div><div class="tm"><span id="plCur">0:00</span><span id="plDur">--:--</span></div><div class="help">OK pause or play · ◀ ▶ previous or next dua · Back close</div></div></div>
+<div class="player" id="player" role="dialog" aria-label="Adhkar player"><img class="art2" id="plArt" alt=""><div class="box"><div class="by" id="plTop"></div><h2 id="plTitle"></h2><div class="ar" id="plAr" lang="ar"></div><div class="tr" id="plTr"></div><div class="en" id="plEn"></div><div class="by" id="plBy"></div><div class="btn" id="plBtn"></div><div class="pb"><i id="plBar"></i></div><div class="tm"><span id="plCur">0:00</span><span id="plDur">--:--</span></div><div class="help">OK pause or play · ◀ ▶ previous or next dua · Back close</div></div></div>
 <div class="party" id="party" aria-live="polite"><div class="box"><div id="pBig"></div><h2 id="pTitle"></h2><p id="pNote"></p><div class="ar" lang="ar">بَارَكَ ٱللَّٰهُ فِيك</div></div></div>
 
 <script>
@@ -278,6 +287,26 @@ const CH=[
   [110,'Surah As-Sajdah and Al-Mulk','الم تَنْزِيلُ السَّجْدَة، وَتَبَارَكَ الَّذي بِيَدِهِ الْمُلْكُ',1],
   [111,'I hand myself over to You','اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ',1]]}
 ];
+
+// ---- full Arabic + English for each dua, read live from Hisn al-Muslim's English edition ----
+const TXT={};  // dua id -> {ar, en, tr}
+function nativeGet(url){return new Promise(res=>{
+ if(window.Native&&Native.fetchText){const id='r'+Math.random().toString(36).slice(2);window.__nd=window.__nd||{};window.__nd[id]=res;Native.fetchText(id,url);setTimeout(()=>{if(window.__nd[id]){delete window.__nd[id];res('')}},20000)}
+ else fetch(url).then(r=>r.text()).then(res).catch(()=>res(''))})}
+window.__nativeDone=(id,body)=>{const f=(window.__nd||{})[id];if(f){delete window.__nd[id];f(body)}};
+const clean=t=>String(t||'').replace(/\(\(|\)\)/g,'').replace(/\s+/g,' ').trim();
+function takeText(list){for(const x of list){TXT[x.ID]={ar:clean(x.ARABIC_TEXT),en:clean(x.TRANSLATED_TEXT),tr:clean(x.LANGUAGE_ARABIC_TRANSLATED_TEXT)}}}
+try{const c=JSON.parse(localStorage.getItem('duaText')||'null');if(c)Object.assign(TXT,c)}catch(e){}
+async function loadText(){for(const ch of [1,27,28]){const body=await nativeGet(`https://www.hisnmuslim.com/api/en/${ch}.json`);
+ try{const j=JSON.parse(body.replace(/^﻿/,''));takeText(Object.values(j)[0]||[])}catch(e){}}
+ try{localStorage.setItem('duaText',JSON.stringify(TXT))}catch(e){}
+ if(playing)fillText(CH[playing.ch].d[playing.i])}
+const fit=(n,steps)=>{for(const [max,size] of steps)if(n<=max)return size;return steps[steps.length-1][1]};
+function fillText(x){const t=TXT[x[0]];
+ const ar=t&&t.ar?t.ar:x[2],en=t&&t.en?t.en:'';
+ $('plAr').textContent=ar;$('plAr').style.fontSize=fit(ar.length,[[60,'3.2vw'],[160,'2.7vw'],[400,'2.2vw'],[800,'1.75vw'],[99999,'1.4vw']]);
+ $('plEn').textContent=en;$('plEn').style.fontSize=fit(en.length,[[120,'1.75vw'],[300,'1.45vw'],[700,'1.2vw'],[99999,'1vw']]);
+ $('plTr').textContent=t&&t.tr&&t.tr.length<260?t.tr:'';}
 const suggested=()=>{const m=mins();return m>=360&&m<420?0:m>=420&&m<1095?1:2};
 const timesTxt=n=>n===1?'Once':n===2?'Twice':n+' times';
 let adhCh=null; // null = chapter list, else index into CH
@@ -375,7 +404,7 @@ audio.addEventListener('timeupdate',()=>{$('plCur').textContent=t2(audio.current
 audio.addEventListener('ended',()=>{if(!playing)return;const c=CH[playing.ch];if(playing.i<c.d.length-1)setTimeout(()=>{if(playing)playDua(playing.ch,playing.i+1)},1200);else closePlayer()});
 audio.addEventListener('error',()=>{$('plBy').textContent='Could not load this dua. Check the TV is online.';$('plBtn').innerHTML=PLAY});
 function playDua(chI,i){const c=CH[chI],x=c.d[i];if(!x)return;playing={ch:chI,i};ci=i;
- $('plArt').src='art/pink.jpg';$('plAr').textContent=x[2];$('plTitle').textContent=x[1];
+ $('plArt').src='art/pink.jpg';$('plTitle').textContent=x[1];fillText(x);$('plTop').textContent=c.t;
  $('plBy').textContent=`${c.t} · ${i+1} of ${c.d.length} · say it ${timesTxt(x[3]).toLowerCase()}`;
  $('plBar').style.width='0';$('plCur').textContent='0:00';$('plDur').textContent='--:--';$('player').classList.add('on');
  audio.src=HA+x[0]+'.mp3';audio.currentTime=0;audio.play().catch(plState);plState()}
@@ -428,6 +457,7 @@ async function poll(){try{const r=await fetch(FEED+'?t='+Date.now(),{cache:'no-s
  if(j&&j.content)j=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));take(j)}catch(e){}}
 
 render(true);setInterval(()=>render(false),15000);
+loadText();
 poll();setInterval(poll,90000); // GitHub allows 60 checks an hour without a key
 }
 </script>

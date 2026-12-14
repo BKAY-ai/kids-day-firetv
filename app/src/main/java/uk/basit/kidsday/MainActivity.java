@@ -7,9 +7,12 @@ import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+
+import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -52,6 +55,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient());
         web.setFocusable(true);
         web.setFocusableInTouchMode(true);
+        web.addJavascriptInterface(new Bridge(), "Native");
         setContentView(web);
 
         String cached = readCache();
@@ -104,6 +108,20 @@ public class MainActivity extends Activity {
             return null;
         } finally {
             if (c != null) c.disconnect();
+        }
+    }
+
+
+    /** Lets the page read Hisn al-Muslim's text feed (Arabic + English for each dua). Only that one address is allowed. */
+    private class Bridge {
+        @JavascriptInterface
+        public void fetchText(final String reqId, final String url) {
+            if (url == null || !url.startsWith("https://www.hisnmuslim.com/api/")) return;
+            new Thread(() -> {
+                String body = fetch(url);
+                final String js = "window.__nativeDone(" + JSONObject.quote(reqId) + "," + JSONObject.quote(body == null ? "" : body) + ")";
+                handler.post(() -> web.evaluateJavascript(js, null));
+            }).start();
         }
     }
 
