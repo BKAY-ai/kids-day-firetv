@@ -95,6 +95,32 @@ header{display:flex;justify-content:space-between;align-items:flex-start}
 .spark{position:fixed;width:1vw;height:1vw;border-radius:50%;background:var(--gold);z-index:6;pointer-events:none;opacity:0}
 .party.on~.spark{animation:fly 2.4s ease-out forwards}
 @keyframes fly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+
+/* adhkar: a glass row under the title, and a full-screen player */
+.adh{display:flex;gap:.7vw;margin-top:1vw;flex-wrap:nowrap}
+.ab{border:0;color:var(--ink);font:inherit;cursor:pointer;border-radius:99px;padding:.5vw 1.1vw .5vw .55vw;display:flex;align-items:center;gap:.6vw;font-size:1.05vw;white-space:nowrap;font-weight:700;outline:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.ab .pl{width:2.2vw;height:2.2vw;border-radius:50%;background:var(--gold);display:grid;place-items:center;flex:none}
+.ab .pl svg{width:1vw;height:1vw}
+.ab small{display:block;font-family:Amiri,serif;font-size:1.05vw;color:var(--gold);font-weight:400;line-height:1}
+.ab.sug{box-shadow:0 0 0 .14vw rgba(212,175,106,.8),0 1vw 2.4vw rgba(0,0,0,.4)}
+.ab.focus,.ab:focus-visible{transform:scale(1.1);box-shadow:0 0 0 .2vw #fff,0 0 2.4vw rgba(212,175,106,.5),0 1.4vw 3vw rgba(0,0,0,.5)}
+.player{position:fixed;inset:0;z-index:7;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .5s}
+.player.on{opacity:1;pointer-events:auto}
+.player .art{position:absolute;inset:0}.player .art svg{width:100%;height:100%}
+.player .dim{position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 50%,rgba(4,6,20,.35),rgba(4,6,20,.85))}
+.player .card{position:relative;border-radius:2.6vw;padding:3vw 4.5vw;min-width:46vw;display:flex;flex-direction:column;align-items:center;gap:1vw;text-align:center}
+.player .ar3{font-family:Amiri,serif;font-size:4vw;color:var(--gold);line-height:1.2}
+.player h2{margin:0;font-family:"Reem Kufi",Inter,sans-serif;font-size:3.4vw;font-weight:700;line-height:1}
+.player .by{font-size:1.3vw;color:var(--dim)}
+.player .big{width:7vw;height:7vw;border-radius:50%;display:grid;place-items:center;background:var(--gold);box-shadow:0 0 0 .3vw rgba(255,255,255,.25),0 1vw 3vw rgba(212,175,106,.45);margin:1vw 0}
+.player .big svg{width:2.8vw;height:2.8vw}
+.player .pbar{width:38vw;height:.5vw;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+.player .pbar i{display:block;height:100%;width:0;background:#fff}
+.player .tm{display:flex;justify-content:space-between;width:38vw;font-size:1.1vw;color:var(--dim);font-variant-numeric:tabular-nums}
+.player .help{font-size:1vw;color:var(--dim);margin-top:.6vw}
+.player.loading .big{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(.92);opacity:.7}}
+@media (prefers-reduced-motion:reduce){.player.loading .big{animation:none}}
 @media (prefers-reduced-motion:reduce){.party.on .big,.party.on~.spark{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.bd .l1,.bd .l2,.bd .l3,.tile.focus *,.tile.focus .poster{animation:none!important}}
 @media (max-width:700px){body{font-size:3vw;overflow:auto}main{height:auto}.stage{grid-template-columns:1fr}.hero{max-width:none}}
@@ -104,6 +130,7 @@ header{display:flex;justify-content:space-between;align-items:flex-start}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.01" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="3" result="nb"/><feDisplacementMap in="SourceGraphic" in2="nb" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <div class="bd" aria-hidden="true"><div id="bdA"></div><div id="bdB" style="opacity:0"></div></div>
 <div class="scrim"></div>
+<div class="player" id="player" role="dialog" aria-label="Adhkar player"><div class="art" id="plArt"></div><div class="dim"></div><div class="glass card"><div class="ar3" id="plAr" lang="ar"></div><h2 id="plTitle"></h2><div class="by" id="plBy"></div><div class="big" id="plBtn"></div><div class="pbar"><i id="plBar"></i></div><div class="tm"><span id="plCur">0:00</span><span id="plDur">--:--</span></div><div class="help">OK to pause or play · Left and right to skip 15 seconds · Back to close</div></div></div>
 <div class="party" id="party" aria-live="polite"><div class="glass card"><div id="pBig"></div><h2 id="pTitle"></h2><p id="pNote"></p><div class="ar2" lang="ar">بَارَكَ ٱللَّٰهُ فِيك</div></div></div>
 <main>
   <header>
@@ -118,12 +145,13 @@ header{display:flex;justify-content:space-between;align-items:flex-start}
       <h1 id="title"></h1>
       <p id="desc"></p>
       <div class="meta"><div class="bar"><i id="bar"></i></div><span id="left"></span></div>
+      <div class="adh" id="adh"></div>
     </div>
     <aside class="glass next"><h3>Up next</h3><div id="nextList"></div></aside>
   </section>
   <div>
     <nav class="shelf" id="shelf" aria-label="Today's routine"></nav>
-    <div class="hint">Left and right to look through the day · OK to come back to now</div>
+    <div class="hint" id="hint">Left and right: look through the day · Up: adhkar · OK: play · Back: return to now</div>
   </div>
 </main>
 <script>
@@ -235,17 +263,75 @@ function tick(){
  tiles.forEach((t,i)=>{t.classList.toggle('now',i===nowI);t.classList.toggle('past',i<nowI&&m>=B[0][0])});
  if(focusI===null)show(nowI,true,m);
 }
-function focus(i){focusI=i;tiles.forEach(t=>t.classList.remove('focus'));const t=tiles[i];t.classList.add('focus');t.focus({preventScroll:true});t.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});show(i,i===nowI,mins())}
-function back(){focusI=null;tiles.forEach(t=>t.classList.remove('focus'));tick();tiles[nowI].classList.add('focus');tiles[nowI].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}
-// the Fire TV app calls this when the remote's Back button is pressed; returns true if it went back to now
-window.tvBack=()=>{if(focusI!==null){back();return true}return false};
-let idle;const arm=()=>{clearTimeout(idle);idle=setTimeout(back,20000)};
+function focus(i){focusI=i;tiles.forEach(t=>t.classList.remove('focus'));document.querySelectorAll('.ab.focus').forEach(b=>b.classList.remove('focus'));const t=tiles[i];t.classList.add('focus');t.focus({preventScroll:true});t.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});show(i,i===nowI,mins())}
+// ---- Adhkar (recordings by Mishary Alafasy, streamed from archive.org via MakkahLive) ----
+const AU='https://archive.org/download/makkah-live.-net-athkar-01/MakkahLive.Net_athkar_';
+const ADH=[
+ {id:'wake',t:'Waking up',ar:'أَذْكَارُ ٱلِاسْتِيقَاظ',u:AU+'01.mp3',sc:'dawn',from:360,to:420},
+ {id:'morning',t:'Morning adhkar',ar:'أَذْكَارُ ٱلصَّبَاح',u:AU+'03.mp3',sc:'morning',from:420,to:705},
+ {id:'evening',t:'Evening adhkar',ar:'أَذْكَارُ ٱلْمَسَاء',u:AU+'04.mp3',sc:'sunset',from:750,to:1095},
+ {id:'sleep',t:'Before sleep',ar:'أَذْكَارُ ٱلنَّوْم',u:AU+'11.mp3',sc:'night',from:1095,to:1440}
+];
+// routine tiles that have a recording: OK on them plays it
+const TILE_ADH={0:'wake',2:'morning',11:'evening',16:'sleep'};
+const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#1a1405"/></svg>';
+const PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#1a1405"/></svg>';
+const adhEl=$('adh');
+adhEl.innerHTML=ADH.map((a,i)=>`<button class="glass ab" data-a="${i}"><span class="pl">${PLAY}</span><span>${a.t}<small lang="ar">${a.ar}</small></span></button>`).join('');
+const abs=[...adhEl.children];
+const suggested=()=>{const m=mins();return ADH.findIndex(a=>m>=a.from&&m<a.to)};
+function markSuggested(){const k=suggested();abs.forEach((b,i)=>b.classList.toggle('sug',i===k))}
+let zone=null,adhI=0; // zone: null (resting on now), 'shelf' or 'adh'
+const audio=new Audio();audio.preload='none';let playing=null;
+const t2=s=>isFinite(s)?`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`:'--:--';
+function plState(){const on=!audio.paused;$('plBtn').innerHTML=on?PAUSE:PLAY}
+audio.addEventListener('playing',()=>{$('player').classList.remove('loading');plState()});
+audio.addEventListener('pause',plState);
+audio.addEventListener('waiting',()=>$('player').classList.add('loading'));
+audio.addEventListener('timeupdate',()=>{$('plCur').textContent=t2(audio.currentTime);$('plDur').textContent=t2(audio.duration);$('plBar').style.width=(audio.duration?audio.currentTime/audio.duration*100:0)+'%'});
+audio.addEventListener('ended',closePlayer);
+audio.addEventListener('error',()=>{$('player').classList.remove('loading');$('plBy').textContent='Could not load the recording. Check the TV is online.';plState()});
+function openPlayer(id){
+ const a=ADH.find(x=>x.id===id);if(!a)return;playing=a;
+ $('plArt').innerHTML=scene(a.sc,0);$('plAr').textContent=a.ar;$('plTitle').textContent=a.t;$('plBy').textContent='Recited by Mishary Alafasy';
+ $('plBar').style.width='0';$('plCur').textContent='0:00';$('plDur').textContent='--:--';
+ $('player').classList.add('on','loading');clearTimeout(idle);
+ if(audio.src!==a.u)audio.src=a.u;audio.currentTime=0;audio.play().catch(()=>{$('player').classList.remove('loading');plState()});plState();
+}
+function closePlayer(){audio.pause();playing=null;$('player').classList.remove('on','loading');arm()}
+function clearFocus(){tiles.forEach(t=>t.classList.remove('focus'));abs.forEach(b=>b.classList.remove('focus'))}
+function focusAdh(i){zone='adh';adhI=(i+abs.length)%abs.length;focusI=null;clearFocus();tick();abs[adhI].classList.add('focus');abs[adhI].focus({preventScroll:true})}
+function back(){zone=null;focusI=null;clearFocus();tick();tiles[nowI].classList.add('focus');tiles[nowI].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}
+// the Fire TV app calls this when the remote's Back button is pressed; returns true if it handled it
+window.tvBack=()=>{if(playing){closePlayer();return true}if(zone!==null||focusI!==null){back();return true}return false};
+let idle;const arm=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(!playing)back()},20000)};
+function ok(){
+ if(zone==='adh')return openPlayer(ADH[adhI].id);
+ const i=focusI===null?nowI:focusI;
+ if(TILE_ADH[i])return openPlayer(TILE_ADH[i]);
+ if(zone===null){const k=suggested();if(k>=0)return openPlayer(ADH[k].id)}
+ back();
+}
 document.addEventListener('keydown',e=>{
- if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const s=focusI===null?nowI:focusI;focus(Math.max(0,Math.min(B.length-1,s+(e.key==='ArrowRight'?1:-1))))}
- else if(e.key==='Enter'||e.key==='Escape'||e.key==='Backspace'){e.preventDefault();back()}
+ const k=e.key;
+ if(playing){
+  if(k==='Enter'||k===' '||k==='MediaPlayPause'){e.preventDefault();audio.paused?audio.play():audio.pause()}
+  else if(k==='ArrowRight'||k==='MediaFastForward'){e.preventDefault();audio.currentTime=Math.min((audio.duration||1e9)-1,audio.currentTime+15)}
+  else if(k==='ArrowLeft'||k==='MediaRewind'){e.preventDefault();audio.currentTime=Math.max(0,audio.currentTime-15)}
+  else if(k==='Escape'||k==='Backspace'){e.preventDefault();closePlayer()}
+  return;
+ }
+ if(k==='ArrowUp'){e.preventDefault();if(zone!=='adh'){const s=suggested();focusAdh(s>=0?s:0)}}
+ else if(k==='ArrowDown'){e.preventDefault();if(zone==='adh'){zone='shelf';abs.forEach(b=>b.classList.remove('focus'));focus(nowI)}}
+ else if(k==='ArrowRight'||k==='ArrowLeft'){e.preventDefault();const d=k==='ArrowRight'?1:-1;
+  if(zone==='adh')focusAdh(adhI+d);else{zone='shelf';const s=focusI===null?nowI:focusI;focus(Math.max(0,Math.min(B.length-1,s+d)))}}
+ else if(k==='Enter'||k===' '){e.preventDefault();ok()}
+ else if(k==='Escape'||k==='Backspace'){e.preventDefault();back()}
  arm();
 });
-tiles.forEach((t,i)=>t.addEventListener('click',()=>{focusI===i?back():focus(i);arm()}));
+tiles.forEach((t,i)=>t.addEventListener('click',()=>{zone='shelf';if(focusI===i){ok()}else focus(i);arm()}));
+abs.forEach((b,i)=>b.addEventListener('click',()=>openPlayer(ADH[i].id)));
+$('plBtn').addEventListener('click',()=>audio.paused?audio.play():audio.pause());
 
 // ---- Stickers -------------------------------------------------------------
 // Dad posts a sticker in Claude; Claude adds it to the feed below; the TV checks every minute.
@@ -296,7 +382,7 @@ async function poll(){
 drawJars([]);
 if(location.hash==='#demo'){const t=Date.now();take([{id:'d1',kid:'Yahya',type:'star',at:new Date(t-3600e3).toISOString()},{id:'d2',kid:'Leyla',type:'heart',at:new Date(t-7200e3).toISOString()},{id:'d3',kid:'Leyla',type:'medal',note:'Sample: tidied every toy away by herself',at:new Date().toISOString()}])}
 poll();setInterval(poll,90000); // GitHub allows 60 checks an hour without signing in, so every 90 seconds
-tick();setInterval(tick,15000);
+tick();markSuggested();setInterval(()=>{tick();markSuggested()},15000);
 setTimeout(()=>{tiles[nowI].classList.add('focus');tiles[nowI].scrollIntoView({inline:'center',block:'nearest'})},300);
 }
 </script>

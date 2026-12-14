@@ -23,6 +23,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
+        s.setMediaPlaybackRequiresUserGesture(false); // OK on the remote starts the adhkar straight away
         web.setBackgroundColor(0xFF050817);
         web.setWebViewClient(new WebViewClient());
         web.setFocusable(true);
