@@ -1,5 +1,6 @@
 # Yahya & Leyla's Day — Fire TV app
 
+The routine page (storybook scenes are drawn in code: `tools/scene.js`, copied into `index.html`)
 The routine page (`app/src/main/assets/index.html`) wrapped as a Fire TV app.
 It runs full screen, keeps the screen awake, and the remote's arrows, OK and Back all work.
 
