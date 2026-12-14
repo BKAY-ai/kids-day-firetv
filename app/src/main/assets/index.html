@@ -124,6 +124,10 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 .card.dua.focus{transform:scale(1.04)}
 .player .ar{font-size:3.6vw!important;max-width:80vw;line-height:1.4}
 .player h2{font-size:3.4vw!important}
+
+.hijri{display:flex;align-items:baseline;gap:1.4vw;margin-top:.5vw}
+#hijriEn{font-size:1.9vw;font-weight:700;color:var(--gold)}
+#hijriAr{font-family:Amiri,serif;font-size:2.1vw;color:var(--gold);direction:rtl}
 </style>
 </head>
 <body>
@@ -137,6 +141,7 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 
   <section class="page on" id="p-today">
     <h1 id="today"></h1>
+    <div class="hijri"><span id="hijriEn"></span><span id="hijriAr" lang="ar"></span></div>
     <div class="status"><span id="sIcon"></span><b id="sTitle"></b><span id="sSalah"></span></div>
     <div class="sub" id="sSub"></div>
     <div class="bar"><i id="sBar"></i></div>
@@ -292,6 +297,19 @@ let STICKERS=[];
 function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
 const mine=k=>{const ws=weekStart();return STICKERS.filter(x=>x.kid===k&&new Date(x.at)>=ws)};
 
+
+// ---- Islamic (Hijri) date: Umm al-Qura calendar, built into the browser ----
+const HM=['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Ula','Jumada al-Akhirah','Rajab',"Sha'ban",'Ramadan','Shawwal',"Dhul Qa'dah",'Dhul Hijjah'];
+function hijri(d){
+ try{
+  const parts=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(d);
+  const g=t=>+((parts.find(p=>p.type===t)||{}).value||0);
+  const day=g('day'),mon=g('month'),yr=parseInt(((parts.find(p=>p.type==='year')||{}).value||'0'),10);
+  if(!day||!mon||yr<1400)return null;
+  const ar=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(d);
+  return {en:`${day} ${HM[mon-1]} ${yr} AH`,ar};
+ }catch(e){return null}
+}
 // ---- artwork ------------------------------------------------------------------
 let artNow=null,artFront='artA';
 function setArt(k){k='pink';if(k===artNow)return;artNow=k;const back=artFront==='artA'?'artB':'artA';$(back).src=`art/${k}.jpg`;$(back).style.opacity=1;$(artFront).style.opacity=0;artFront=back}
@@ -322,6 +340,7 @@ function render(force){
  if(!force&&key===last){paintFocus();return}last=key;
  // today
  $('today').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+ {const h=hijri(d);$('hijriEn').textContent=h?h.en:'';$('hijriAr').textContent=h?h.ar:''}
  $('sIcon').innerHTML=ico(b[3]);$('sTitle').textContent='Now: '+b[1];
  $('sSalah').innerHTML=b[5]?`<span class="salah">${b[5]}</span>`:'';
  const end=i<B.length-1?B[i+1][0]:B[0][0]+1440,mm=(i===B.length-1&&m<B[0][0])?m+1440:m,left=Math.max(0,end-mm);
