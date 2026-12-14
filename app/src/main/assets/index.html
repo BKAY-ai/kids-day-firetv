@@ -3,231 +3,152 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yahya & Leyla's Day</title>
+<title>Yahya & Leyla</title>
 <style>
-@font-face{font-family:"Inter";src:url(fonts/inter-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:block}
-@font-face{font-family:"Inter";src:url(fonts/inter-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:block}
-@font-face{font-family:"Inter";src:url(fonts/inter-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:block}
-@font-face{font-family:"Reem Kufi";src:url(fonts/reem-kufi-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:block}
-@font-face{font-family:"Reem Kufi";src:url(fonts/reem-kufi-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:block}
-@font-face{font-family:"Reem Kufi";src:url(fonts/reem-kufi-arabic-600-normal.woff2) format("woff2");font-weight:600;font-display:block;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
-@font-face{font-family:"Reem Kufi";src:url(fonts/reem-kufi-arabic-700-normal.woff2) format("woff2");font-weight:700;font-display:block;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
-@font-face{font-family:"Amiri";src:url(fonts/amiri-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:block}
-@font-face{font-family:"Amiri";src:url(fonts/amiri-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:block;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
-/* VOICE: calm, reverent, a living-room screen read from the sofa
-   IDEA: the Apple TV home screen: full-bleed artwork of the moment, poster shelf below, Liquid Glass controls
-   PICTURE: an illustrated masjid skyline whose sky follows the day (dawn, noon, golden hour, Maghrib, night), drifting in parallax
-   COLOUR and TYPE: the sky leads; gold #d4af6a for Arabic and accents; Reem Kufi titles, Amiri Arabic, Inter body
-   LAYOUT: bismillah and glass clock top, big title over the art bottom-left, Up Next glass card right, arched posters along the bottom */
-:root{color-scheme:dark;--ink:#fbf8f1;--dim:rgba(251,248,241,.74);--gold:#d4af6a}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:block}
+@font-face{font-family:Amiri;src:url(fonts/amiri-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:block;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+/* VOICE: calm, clear, Apple TV in a family home
+   IDEA: tvOS home screen: black, one bold ribbon of colour, a glass tab bar, a big date, big rounded cards
+   PICTURE: the ribbon artwork, tinted for the time of day (pink Fajr, blue day, gold afternoon, magenta Maghrib, violet night)
+   COLOUR and TYPE: black ground; light-blue glass cards; Yahya blue, Leyla pink, gold for salah; Inter, heavy and large
+   LAYOUT: tabs top centre, clock top right, date + status top left, one row of cards below
+   FIRE TV: no blur, no filters, no looping animation; every visual is a flat colour or a picture */
+:root{--ink:#fff;--dim:rgba(255,255,255,.66);--card:rgba(132,165,226,.34);--cardf:rgba(150,185,245,.52);--gold:#e8c26a;--yahya:#7cc4ff;--leyla:#ff8ac0;--green:#6fe3a2}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:#050817;color:var(--ink);font:500 1vw/1.4 Inter,-apple-system,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
-.bd{position:fixed;inset:0;z-index:0}
-.bd>div{position:absolute;inset:0;transition:opacity 1.4s ease}
-.bd svg{width:100%;height:100%;display:block}
-.scrim{position:fixed;inset:0;z-index:0;background:linear-gradient(90deg,rgba(4,6,20,.78) 0%,rgba(4,6,20,.35) 45%,transparent 70%),linear-gradient(0deg,rgba(4,6,20,.92) 0%,rgba(4,6,20,.55) 32%,transparent 60%),linear-gradient(180deg,rgba(4,6,20,.55),transparent 22%)}
-.bd .l1{--a:8px}.bd .l2{--a:18px}.bd .l3{--a:36px}
-.bd .l1,.bd .l2,.bd .l3{animation:par 26s ease-in-out infinite}
-@keyframes par{0%,100%{transform:translateX(calc(var(--a) * -1))}50%{transform:translateX(var(--a))}}
-main{position:relative;z-index:1;height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:2.6vw 3.6vw 1.6vw}
-header{display:flex;justify-content:space-between;align-items:flex-start}
-.bism{font-family:Amiri,serif;font-size:2.2vw;color:var(--gold);direction:rtl;line-height:1;text-shadow:0 .2vw 1vw rgba(0,0,0,.5)}
-.glass{position:relative;isolation:isolate;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.04) 45%,rgba(255,255,255,.08)),rgba(8,12,30,.38);backdrop-filter:blur(26px) saturate(1.9);-webkit-backdrop-filter:blur(26px) saturate(1.9);box-shadow:0 1.6vw 4vw rgba(0,0,0,.45),inset 0 .1vw 0 rgba(255,255,255,.55),inset 0 -.1vw 0 rgba(255,255,255,.1)}
-.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1.5px;background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(212,175,106,.35) 30%,rgba(255,255,255,.04) 55%,rgba(212,175,106,.45) 85%,rgba(255,255,255,.7));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(110% 70% at 12% -15%,rgba(255,255,255,.35),transparent 50%)}
-.clock{border-radius:99px;padding:.7vw 1.6vw;display:flex;align-items:baseline;gap:1vw}
-.clock b{font-size:2.4vw;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+html,body{height:100%;margin:0}
+body{background:#000;color:var(--ink);font:500 1vw/1.35 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+.art{position:fixed;inset:0;z-index:0}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1s}
+main{position:relative;z-index:1;height:100vh;padding:2.4vw 3.6vw 2vw;display:flex;flex-direction:column}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.bism{font-family:Amiri,serif;font-size:1.9vw;color:var(--gold);direction:rtl;text-align:left}
+.tabs{display:flex;gap:.4vw;padding:.4vw;border-radius:99px;background:rgba(255,255,255,.14)}
+.tab{border:0;background:none;color:var(--dim);font:700 1.35vw Inter,sans-serif;padding:.55vw 1.5vw;border-radius:99px;display:flex;align-items:center;gap:.6vw;outline:none}
+.tab svg{width:1.4vw;height:1.4vw}
+.tab.on{background:rgba(255,255,255,.22);color:#fff}
+.tab.focus{background:#fff;color:#000}
+.clock{justify-self:end;text-align:right}
+.clock b{display:block;font-size:2.6vw;font-weight:700;color:#9fd0ff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .clock span{font-size:1.1vw;color:var(--dim)}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) 15vw 24vw;gap:2.4vw;align-items:end;padding-bottom:1.4vw}
-.hero{display:flex;flex-direction:column;gap:.7vw;max-width:52vw}
-.chips{display:flex;gap:.7vw;align-items:center}
-.pill{border-radius:99px;padding:.35vw 1vw;font-size:1vw;font-weight:700}
-.salah{background:var(--gold);color:#1a1405;border-radius:99px;padding:.35vw 1vw;font-size:1vw;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
-.arabic{font-family:Amiri,serif;font-size:2.8vw;color:var(--gold);direction:rtl;text-align:left;line-height:1.25;text-shadow:0 .2vw 1vw rgba(0,0,0,.6)}
-.hero h1{margin:0;font-family:"Reem Kufi",Inter,sans-serif;font-size:5.6vw;font-weight:700;line-height:1;letter-spacing:-.02em;text-shadow:0 .3vw 2vw rgba(0,0,0,.5)}
-.hero p{margin:0;font-size:1.65vw;color:var(--dim);max-width:44ch;text-shadow:0 .1vw .8vw rgba(0,0,0,.6)}
-.meta{display:flex;align-items:center;gap:1.2vw;font-size:1.15vw;font-weight:600;margin-top:.3vw}
-.bar{width:18vw;height:.42vw;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
-.bar i{display:block;height:100%;background:#fff;border-radius:inherit;transition:width 1s}
-.next{border-radius:1.6vw;padding:1.4vw}
-.next h3{margin:0 0 .9vw;font-size:1vw;font-weight:700;color:var(--dim)}
-.row{display:flex;align-items:center;gap:1vw;padding:.55vw 0}
-.row+.row{border-top:1px solid rgba(255,255,255,.12)}
-.row .th{flex:none;width:4.2vw;height:4.2vw;border-radius:2.1vw 2.1vw .5vw .5vw;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(212,175,106,.6)}
-.row .th svg{width:100%;height:100%;display:block}
-.row b{display:block;font-family:"Reem Kufi",Inter,sans-serif;font-size:1.35vw;font-weight:600}
-.row span{font-size:1vw;color:var(--dim)}
-.shelf{display:flex;gap:1.8vw;overflow-x:auto;scroll-snap-type:x mandatory;padding:2.8vw 1.4vw 1vw;margin:0 -1vw;scrollbar-width:none;scroll-padding-inline:3vw}
-.shelf::-webkit-scrollbar{display:none}
-.tile{flex:none;width:10.5vw;scroll-snap-align:start;border:0;padding:0;background:none;color:var(--ink);font:inherit;text-align:center;cursor:pointer;outline:none;display:flex;flex-direction:column;align-items:center;gap:.7vw}
-.poster{position:relative;width:100%;aspect-ratio:4/5;border-radius:5.25vw 5.25vw .9vw .9vw;overflow:hidden;box-shadow:0 1vw 2.2vw rgba(0,0,0,.5),inset 0 0 0 1px rgba(212,175,106,.5);transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s;transform-style:preserve-3d;transform-origin:50% 100%}
-.poster svg{position:absolute;inset:0;width:100%;height:100%}
-.poster .sh{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 55% at 20% -5%,rgba(255,255,255,.38),transparent 50%),linear-gradient(0deg,rgba(0,0,0,.35),transparent 40%)}
-.poster .ic{position:absolute;left:50%;bottom:.8vw;transform:translateX(-50%);width:2.8vw;height:2.8vw;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
-.poster .ic svg{position:static;width:1.5vw;height:1.5vw}
-.cap b{display:block;font-family:"Reem Kufi",Inter,sans-serif;font-size:1.05vw;font-weight:600;line-height:1.15}
-.cap small{font-size:.9vw;color:var(--dim);white-space:nowrap}
-.cap{opacity:.85;transition:opacity .3s}
-.tile.past .poster{filter:saturate(.35) brightness(.6)}
-.tile.past .cap{opacity:.45}
-.tile.now .poster{box-shadow:0 0 0 .2vw var(--gold),0 1vw 2.4vw rgba(0,0,0,.5)}
-.tile.focus .poster,.tile:focus-visible .poster{transform:perspective(40vw) scale(1.14);box-shadow:0 0 0 .22vw var(--gold),0 0 3vw rgba(212,175,106,.45),0 2.4vw 4vw rgba(0,0,0,.65);animation:tilt 6s ease-in-out infinite;filter:none}
-.tile.focus .cap{opacity:1;transform:translateY(.5vw)}.cap{transition:opacity .3s,transform .4s}
-@keyframes tilt{0%,100%{transform:perspective(40vw) scale(1.14) rotateY(-6deg) rotateX(3deg)}50%{transform:perspective(40vw) scale(1.14) rotateY(6deg) rotateX(-3deg)}}
-.tile.focus .l1,.tile.focus .l2,.tile.focus .l3{animation:par 6s ease-in-out infinite}
-.tile .l1{--a:18px}.tile .l2{--a:44px}.tile .l3{--a:90px}
-.tile.focus .sh{background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.32) 50%,transparent 65%) 0 0/250% 100% no-repeat,radial-gradient(120% 55% at 20% -5%,rgba(255,255,255,.38),transparent 50%),linear-gradient(0deg,rgba(0,0,0,.35),transparent 40%);animation:sheen 6s ease-in-out infinite}
-@keyframes sheen{0%,100%{background-position:110% 0,0 0,0 0}50%{background-position:-10% 0,0 0,0 0}}
-.hint{font-size:.85vw;color:var(--dim);text-align:center;opacity:.7}
-
-/* stickers: a jar per child up top, a celebration when a new one lands */
-.jars{display:flex;gap:1vw;align-items:center}
-.jar{border-radius:99px;padding:.5vw .6vw .5vw 1.3vw;display:flex;align-items:center;gap:.8vw}
-.jar b{font-family:"Reem Kufi",Inter,sans-serif;font-size:1.3vw;font-weight:600}
-.jar .n{min-width:2.4vw;height:2.4vw;border-radius:99px;background:var(--gold);color:#1a1405;font-weight:800;font-size:1.2vw;display:grid;place-items:center;padding:0 .5vw;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
-.jar .row2{display:flex;gap:.25vw}
-.jar .row2 svg{width:2vw;height:2vw}
-.jar .none{font-size:.95vw;color:var(--dim);padding-right:.6vw}
-.party{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:rgba(3,5,16,.55);opacity:0;pointer-events:none;transition:opacity .6s}
-.party.on{opacity:1}
-.party .card{border-radius:2.4vw;padding:2.6vw 4vw;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.8vw;min-width:40vw;transform:scale(.85);transition:transform .7s cubic-bezier(.2,1.4,.3,1)}
-.party.on .card{transform:scale(1)}
-.party .big{width:13vw;height:13vw;filter:drop-shadow(0 1vw 2vw rgba(0,0,0,.5))}
-.party.on .big{animation:pop 1.2s cubic-bezier(.2,1.5,.3,1)}
-@keyframes pop{0%{transform:scale(.2) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
-.party h2{margin:0;font-family:"Reem Kufi",Inter,sans-serif;font-size:4.2vw;font-weight:700;line-height:1.05}
-.party p{margin:0;font-size:1.9vw;color:var(--ink)}
-.party .ar2{font-family:Amiri,serif;font-size:2.6vw;color:var(--gold);direction:rtl}
-.spark{position:fixed;width:1vw;height:1vw;border-radius:50%;background:var(--gold);z-index:6;pointer-events:none;opacity:0}
-.party.on~.spark{animation:fly 2.4s ease-out forwards}
-@keyframes fly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
-
-/* adhkar: a glass row under the title, and a full-screen player */
-.adh{display:flex;gap:.7vw;margin-top:1vw;flex-wrap:nowrap}
-.ab{border:0;color:var(--ink);font:inherit;cursor:pointer;border-radius:99px;padding:.5vw 1.1vw .5vw .55vw;display:flex;align-items:center;gap:.6vw;font-size:1.05vw;white-space:nowrap;font-weight:700;outline:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
-.ab .pl{width:2.2vw;height:2.2vw;border-radius:50%;background:var(--gold);display:grid;place-items:center;flex:none}
-.ab .pl svg{width:1vw;height:1vw}
-.ab small{display:block;font-family:Amiri,serif;font-size:1.05vw;color:var(--gold);font-weight:400;line-height:1}
-.ab.sug{box-shadow:0 0 0 .14vw rgba(212,175,106,.8),0 1vw 2.4vw rgba(0,0,0,.4)}
-.ab.focus,.ab:focus-visible{transform:scale(1.1);box-shadow:0 0 0 .2vw #fff,0 0 2.4vw rgba(212,175,106,.5),0 1.4vw 3vw rgba(0,0,0,.5)}
-.player{position:fixed;inset:0;z-index:7;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .5s}
-.player.on{opacity:1;pointer-events:auto}
-.player .art{position:absolute;inset:0}.player .art svg{width:100%;height:100%}
-.player .dim{position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 50%,rgba(4,6,20,.35),rgba(4,6,20,.85))}
-.player .card{position:relative;border-radius:2.6vw;padding:3vw 4.5vw;min-width:46vw;display:flex;flex-direction:column;align-items:center;gap:1vw;text-align:center}
-.player .ar3{font-family:Amiri,serif;font-size:4vw;color:var(--gold);line-height:1.2}
-.player h2{margin:0;font-family:"Reem Kufi",Inter,sans-serif;font-size:3.4vw;font-weight:700;line-height:1}
-.player .by{font-size:1.3vw;color:var(--dim)}
-.player .big{width:7vw;height:7vw;border-radius:50%;display:grid;place-items:center;background:var(--gold);box-shadow:0 0 0 .3vw rgba(255,255,255,.25),0 1vw 3vw rgba(212,175,106,.45);margin:1vw 0}
-.player .big svg{width:2.8vw;height:2.8vw}
-.player .pbar{width:38vw;height:.5vw;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
-.player .pbar i{display:block;height:100%;width:0;background:#fff}
-.player .tm{display:flex;justify-content:space-between;width:38vw;font-size:1.1vw;color:var(--dim);font-variant-numeric:tabular-nums}
-.player .help{font-size:1vw;color:var(--dim);margin-top:.6vw}
-.player.loading .big{animation:pulse 1.2s ease-in-out infinite}
-@keyframes pulse{50%{transform:scale(.92);opacity:.7}}
-
-/* storybook scenes */
-.feature{position:relative;width:15vw;aspect-ratio:4/5;border-radius:7.5vw 7.5vw 1.2vw 1.2vw;overflow:hidden;align-self:end;box-shadow:0 0 0 .18vw var(--gold),0 2vw 4vw rgba(0,0,0,.55)}
-.feature svg,.row .th svg,.player .art svg{position:absolute;inset:0;width:100%;height:100%}
-.feature::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 55% at 20% -5%,rgba(255,255,255,.3),transparent 50%);pointer-events:none}
-.row .th{position:relative}
-.tw{animation:tw 3.5s ease-in-out infinite}
-@keyframes tw{50%{opacity:.15}}
-@media (prefers-reduced-motion:reduce){.tw{animation:none}}
-@media (prefers-reduced-motion:reduce){.player.loading .big{animation:none}}
-@media (prefers-reduced-motion:reduce){.party.on .big,.party.on~.spark{animation:none!important}}
-@media (prefers-reduced-motion:reduce){.bd .l1,.bd .l2,.bd .l3,.tile.focus *,.tile.focus .poster{animation:none!important}}
-@media (max-width:700px){body{font-size:3vw;overflow:auto}main{height:auto}.stage{grid-template-columns:1fr}.hero{max-width:none}}
-
-/* ===== FIRE TV: fast and readable =====
-   no blur, no filters, no looping animations; bigger text; one clear highlight */
-.glass{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(9,13,32,.8)!important;box-shadow:0 .6vw 1.6vw rgba(0,0,0,.35)!important}
-.glass::before{display:none!important}
-.poster .ic{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(0,0,0,.5)!important}
-.bd .ph{animation:none!important}
-.scrim{background:linear-gradient(90deg,rgba(4,6,20,.85) 0%,rgba(4,6,20,.45) 50%,rgba(4,6,20,.2) 75%),linear-gradient(0deg,rgba(4,6,20,.95) 0%,rgba(4,6,20,.6) 35%,transparent 62%)!important}
-.tile .poster,.tile.focus .poster,.tile:focus-visible .poster{animation:none!important;transition:transform .15s ease-out,box-shadow .15s!important}
-.tile.focus .poster,.tile:focus-visible .poster{transform:scale(1.08)!important;box-shadow:0 0 0 .35vw #fff,0 1vw 2vw rgba(0,0,0,.6)!important}
-.tile.focus .sh{animation:none!important;background:radial-gradient(120% 55% at 20% -5%,rgba(255,255,255,.3),transparent 50%),linear-gradient(0deg,rgba(0,0,0,.35),transparent 40%)!important}
-.tile.now .poster{box-shadow:0 1vw 2.2vw rgba(0,0,0,.5),inset 0 0 0 1px rgba(212,175,106,.5)!important}
-.tile.now.focus .poster{box-shadow:0 0 0 .35vw #fff,0 1vw 2vw rgba(0,0,0,.6)!important}
-.tile.now .poster::before{content:"NOW";position:absolute;top:1vw;left:50%;transform:translateX(-50%);z-index:3;background:var(--gold);color:#1a1405;font:800 1vw/1 Inter,sans-serif;padding:.35vw .7vw;border-radius:99px;letter-spacing:.05em}
-.tile{width:12.5vw}
-.poster{border-radius:6.25vw 6.25vw 1vw 1vw}
-.tile.past .poster{filter:none!important;opacity:.45}
-.cap b{font-size:1.45vw!important}
-.cap small{font-size:1.2vw!important}
-.cap{opacity:1!important}
-.tile.past .cap{opacity:.5!important}
-.hero p{font-size:2vw!important;color:#fff!important}
-.hero h1{font-size:5.4vw!important}
-.meta{font-size:1.4vw!important}
-.pill,.salah{font-size:1.3vw!important;padding:.45vw 1.2vw!important}
-.next h3{font-size:1.3vw!important}
-.row b{font-size:1.75vw!important}
-.row span{font-size:1.3vw!important}
-.row .th{width:5vw!important;height:5vw!important}
-.clock b{font-size:2.8vw!important}
-.clock span{font-size:1.35vw!important}
-.jar b{font-size:1.55vw!important}
-.jar .none{font-size:1.2vw!important}
-.hint{font-size:1.2vw!important;opacity:.9!important;}
-.adhwrap{display:flex;align-items:center;gap:1vw;margin-top:1.2vw}
-.adhl{font-size:1.3vw;font-weight:700;color:var(--gold)}
-.adh{margin-top:0!important;gap:.8vw!important}
-.ab{font-size:1.35vw!important;padding:.6vw 1.4vw .6vw .6vw!important}
-.ab .pl{width:2.4vw!important;height:2.4vw!important}
-.ab.focus,.ab:focus-visible{transform:scale(1.08)!important;box-shadow:0 0 0 .3vw #fff!important;transition:transform .15s!important}
-.ab.sug{box-shadow:0 0 0 .15vw var(--gold)!important}
-.player .card{min-width:50vw}
-.player .help{font-size:1.25vw!important}
-.player h2{font-size:4vw!important}
-.feature{box-shadow:0 0 0 .18vw var(--gold),0 1vw 2vw rgba(0,0,0,.45)!important}
-
-.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.hero h1,.cap b,.row b,.jar b,.player h2,.party h2{font-family:Inter,system-ui,sans-serif!important;letter-spacing:-.02em}
-.hero h1{font-weight:800!important}
-.cap b,.row b,.jar b{font-weight:700!important}
-.tile{width:11vw!important}
-.poster{border-radius:5.5vw 5.5vw .9vw .9vw!important}
-.tile.focus .cap{transform:none!important}
-.shelf{padding:1.6vw 1.4vw .6vw!important}
-main{padding:2vw 3.2vw 1.2vw!important}
-.stage{padding-bottom:.6vw!important}
+.page{display:none;flex:1;flex-direction:column;padding-top:2.6vw}
+.page.on{display:flex}
+h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1.02}
+.status{display:flex;align-items:center;gap:1vw;margin-top:1.2vw}
+.status svg{width:2.4vw;height:2.4vw;flex:none}
+.status b{font-size:2.3vw;font-weight:800;letter-spacing:-.02em}
+.sub{font-size:1.4vw;color:var(--dim);margin-top:.5vw;max-width:60vw}
+.salah{display:inline-block;background:var(--gold);color:#1d1503;font:800 1.1vw Inter;padding:.3vw .9vw;border-radius:99px;vertical-align:middle;margin-left:.6vw}
+.bar{width:22vw;height:.5vw;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:1vw}
+.bar i{display:block;height:100%;background:#fff}
+.label{font-size:1.25vw;font-weight:700;color:var(--dim);margin:auto 0 1vw}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6vw}
+.card{border-radius:1.8vw;background:var(--card);padding:1.6vw 1.8vw;min-height:15vw;display:flex;flex-direction:column;gap:.5vw;outline:none;border:0;color:#fff;font:inherit;text-align:left;transition:transform .15s,background .15s}
+.card.focus{transform:scale(1.05);background:var(--cardf);box-shadow:0 0 0 .3vw #fff}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:1vw}
+.card .nm{font-size:2vw;font-weight:800;letter-spacing:-.02em}
+.card .tag{font-size:1.05vw;color:var(--dim);white-space:nowrap}
+.card .k{font-size:1.15vw;color:var(--dim)}
+.card .big{font-size:3.2vw;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.card .ln{font-size:1.3vw;display:flex;align-items:center;gap:.6vw}
+.card .ln svg{width:1.5vw;height:1.5vw;flex:none}
+.badges{display:flex;gap:.3vw;flex-wrap:wrap;margin-top:.2vw}
+.badges svg{width:2.2vw;height:2.2vw}
+.play{width:3.6vw;height:3.6vw;border-radius:50%;background:var(--gold);display:grid;place-items:center;margin-top:auto}
+.play svg{width:1.5vw;height:1.5vw}
+/* plan page */
+.plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5vw 3vw;margin-top:1.6vw}
+.pr{display:grid;grid-template-columns:6.5vw 1fr auto;align-items:center;gap:1vw;padding:.55vw 1vw;border-radius:1vw;font-size:1.4vw}
+.pr .t{color:var(--dim);font-variant-numeric:tabular-nums;font-weight:700}
+.pr b{font-weight:700}
+.pr.past{opacity:.38}
+.pr.now{background:var(--cardf)}
+.pr.now .t{color:#fff}
+/* week page */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1vw;margin-top:2vw;flex:1;max-height:30vw}
+.wd{border-radius:1.4vw;background:var(--card);padding:1.2vw;display:flex;flex-direction:column;gap:.7vw}
+.wd.today{background:var(--cardf);box-shadow:0 0 0 .25vw #fff}
+.wd .d{font-size:1.5vw;font-weight:800}
+.wd .th{font-size:1.15vw;font-weight:700;color:var(--gold)}
+.wd .k{font-size:.95vw;color:var(--dim);margin-top:.3vw}
+.wd .v{font-size:1.1vw}
+.hint{font-size:1.1vw;color:var(--dim);text-align:center;margin-top:1.4vw}
+/* adhkar player */
+.player{position:fixed;inset:0;z-index:7;background:#000;display:none;align-items:center;justify-content:center}
+.player.on{display:flex}
+.player .art2{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+.player .box{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1vw}
+.player .ar{font-family:Amiri,serif;font-size:4.4vw;color:var(--gold);direction:rtl}
+.player h2{margin:0;font-size:4.4vw;font-weight:800;letter-spacing:-.03em}
+.player .by{font-size:1.4vw;color:var(--dim)}
+.player .btn{width:7vw;height:7vw;border-radius:50%;background:#fff;display:grid;place-items:center;margin:1.2vw 0}
+.player .btn svg{width:2.6vw;height:2.6vw}
+.player .pb{width:40vw;height:.55vw;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+.player .pb i{display:block;height:100%;width:0;background:#fff}
+.player .tm{width:40vw;display:flex;justify-content:space-between;font-size:1.2vw;color:var(--dim);font-variant-numeric:tabular-nums}
+.player .help{font-size:1.2vw;color:var(--dim);margin-top:1vw}
+/* sticker celebration */
+.party{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center}
+.party.on{display:flex}
+.party .box{background:rgba(70,90,140,.95);border-radius:2.6vw;padding:2.8vw 4.4vw;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.8vw;min-width:42vw}
+.party .bigb{width:13vw;height:13vw}
+.party.on .bigb{animation:pop .9s cubic-bezier(.2,1.5,.3,1)}
+@keyframes pop{from{transform:scale(.2) rotate(-30deg)}to{transform:none}}
+.party h2{margin:0;font-size:4.2vw;font-weight:800;letter-spacing:-.03em}
+.party p{margin:0;font-size:2vw}
+.party .ar{font-family:Amiri,serif;font-size:2.8vw;color:var(--gold);direction:rtl}
+.spark{position:fixed;left:50%;top:45%;width:1vw;height:1vw;border-radius:50%;z-index:9;pointer-events:none;opacity:0}
+.party.on~.spark{animation:fly 2s ease-out forwards}
+@keyframes fly{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+@media (prefers-reduced-motion:reduce){.party.on .bigb,.party.on~.spark{animation:none}}
 </style>
 </head>
 <body>
-<div class="bd" aria-hidden="true"><div id="bdA"></div><div id="bdB" style="opacity:0"></div></div>
-<div class="scrim"></div>
-<div class="player" id="player" role="dialog" aria-label="Adhkar player"><div class="art" id="plArt"></div><div class="dim"></div><div class="glass card"><div class="ar3" id="plAr" lang="ar"></div><h2 id="plTitle"></h2><div class="by" id="plBy"></div><div class="big" id="plBtn"></div><div class="pbar"><i id="plBar"></i></div><div class="tm"><span id="plCur">0:00</span><span id="plDur">--:--</span></div><div class="help">OK to pause or play · Left and right to skip 15 seconds · Back to close</div></div></div>
-<div class="party" id="party" aria-live="polite"><div class="glass card"><div id="pBig"></div><h2 id="pTitle"></h2><p id="pNote"></p><div class="ar2" lang="ar">بَارَكَ ٱللَّٰهُ فِيك</div></div></div>
+<div class="art" aria-hidden="true"><img id="artA" alt=""><img id="artB" alt="" style="opacity:0"></div>
 <main>
   <header>
     <div class="bism" lang="ar">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
-    <div class="jars" id="jars"></div>
-    <div class="glass clock"><b id="time">--:--</b><span id="date"></span></div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="clock"><b id="time">--:--</b><span id="date"></span></div>
   </header>
-  <section class="stage">
-    <div class="hero">
-      <div class="chips"><span class="glass pill" id="label">Now</span><span class="glass pill" id="theme"></span><span id="salah"></span></div>
-      <div class="arabic" id="ar" lang="ar"></div>
-      <h1 id="title"></h1>
-      <p id="desc"></p>
-      <div class="meta"><div class="bar"><i id="bar"></i></div><span id="left"></span></div>
-      <div class="adhwrap"><span class="adhl">Adhkar</span><div class="adh" id="adh"></div></div>
-    </div>
-    <div class="feature" aria-hidden="true" id="feat"></div>
-    <aside class="glass next"><h3>Up next</h3><div id="nextList"></div></aside>
+
+  <section class="page on" id="p-today">
+    <h1 id="today"></h1>
+    <div class="status"><span id="sIcon"></span><b id="sTitle"></b><span id="sSalah"></span></div>
+    <div class="sub" id="sSub"></div>
+    <div class="bar"><i id="sBar"></i></div>
+    <div class="label" id="cardsLabel">Today</div>
+    <div class="cards" id="cards"></div>
   </section>
-  <div>
-    <nav class="shelf" id="shelf" aria-label="Today's routine"></nav>
-    <div class="hint" id="hint">◀ ▶ move   ▲ adhkar   OK play   Back return to now</div>
-  </div>
+
+  <section class="page" id="p-plan">
+    <h1>Today's plan</h1>
+    <div class="plan" id="plan"></div>
+  </section>
+
+  <section class="page" id="p-week">
+    <h1>This week</h1>
+    <div class="week" id="week"></div>
+  </section>
+
+  <section class="page" id="p-adhkar">
+    <h1>Adhkar</h1>
+    <div class="sub">Recited by Mishary Alafasy</div>
+    <div class="label">Choose one and press OK</div>
+    <div class="cards" id="adhCards"></div>
+  </section>
+
+  <div class="hint" id="hint"></div>
 </main>
+
+<div class="player" id="player" role="dialog" aria-label="Adhkar player"><img class="art2" id="plArt" alt=""><div class="box"><div class="ar" id="plAr" lang="ar"></div><h2 id="plTitle"></h2><div class="by" id="plBy"></div><div class="btn" id="plBtn"></div><div class="pb"><i id="plBar"></i></div><div class="tm"><span id="plCur">0:00</span><span id="plDur">--:--</span></div><div class="help">OK pause or play · ◀ ▶ skip 15 seconds · Back close</div></div></div>
+<div class="party" id="party" aria-live="polite"><div class="box"><div id="pBig"></div><h2 id="pTitle"></h2><p id="pNote"></p><div class="ar" lang="ar">بَارَكَ ٱللَّٰهُ فِيك</div></div></div>
+
 <script>
 {
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const I={
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  shirt:'<path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3c0 2-2 3-4 3S8 5 8 3z"/>',
@@ -243,119 +164,136 @@ const I={
  lantern:'<path d="M12 2v2M9 4h6l1 3H8zM8 7c-1 2-1 8 0 11h8c1-3 1-9 0-11M8 18l1 3h6l1-3"/><path d="M12 10v4"/>',
  hands:'<path d="M7 11V5a2 2 0 0 1 4 0v6M11 10V4a2 2 0 0 1 4 0v6M15 10V6a2 2 0 0 1 4 0v7a7 7 0 0 1-14 0v-2a2 2 0 0 1 2-2"/>',
  drop:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
- bed:'<path d="M3 18V7M3 13h18v5M21 13a3 3 0 0 0-3-3h-7v3"/><circle cx="7" cy="10.5" r="1.5"/>'
+ bed:'<path d="M3 18V7M3 13h18v5M21 13a3 3 0 0 0-3-3h-7v3"/><circle cx="7" cy="10.5" r="1.5"/>',
+ today:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
 };
-const ico=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
-function scene(k,tile){return `<img class="ph" src="scenes/${k}${tile?'':'-bg'}.jpg" alt="">`}
+const ico=(n,c='#fff')=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#000"/></svg>';
+const PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#000"/></svg>';
+
+// ---- routine ---------------------------------------------------------------
 const WEEK=[['Family & rest','Slow family breakfast','Pick clothes and a book for the week'],['Deen & manners','Prophet story and salam practice','Visit family and greet properly'],['Competence','Pouring, zips and buttons','Bake something together'],['Body & strength','Obstacle course and animal walks','Swimming or gymnastics'],['Money & numbers','Sort coins and play shop','Shop trip: pay by yourself'],["Jumu'ah",'Make a card, tidy for Jumu’ah','Masjid with Dad, then the park'],['Adventure','Woods, farm or a new park','Free play outside']];
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const day=new Date().getDay(),W=WEEK[day];
-// [start minute, title, description, icon, scene, salah, arabic]
+// [start minute, title, description, icon, artwork, salah]
 const B=[
- [390,'Wake up & Fajr','Pray with Dad. Say "Alhamdulillah"','sun','dawn','Fajr','ٱلْحَمْدُ لِلَّٰه'],
- [420,'Dress & breakfast','Dress yourself, Bismillah, clear your plate','shirt','morning',null,'بِسْمِ ٱللَّٰه'],
- [465,'Morning circle','One surah or dua, one song, check the weather','book','morning',null,'سُبْحَانَ ٱللَّٰه'],
- [480,'Free play','Blocks, Duplo, play kitchen, dolls','blocks','morning',null,'مَا شَاءَ ٱللَّٰه'],
- [570,'Outside time','Any weather. Run, climb, jump in puddles','tree','noon',null,'سُبْحَانَ ٱللَّٰه'],
- [660,'Snack','Help make it: peel, wash, spread','apple','noon',null,'بِسْمِ ٱللَّٰه'],
- [675,W[0],W[1],'star','noon',null,'رَبِّ زِدْنِي عِلْمًا'],
- [705,'Lunch & Dhuhr','Set the table and eat together','plate','noon','Dhuhr','بِسْمِ ٱللَّٰه'],
- [750,'Nap or quiet time','Books, puzzles or Quran audio. Lights low','crescent','golden','Asr','ٱللَّٰهُ أَكْبَر'],
- [870,'Snack & tidy-up','Every toy back in its box','broom','golden',null,'جَزَاكَ ٱللَّٰهُ خَيْرًا'],
- [900,'Afternoon',W[2],'run','golden',null,'إِنْ شَاءَ ٱللَّٰه'],
- [960,'Maghrib together','Lights on, short dua','lantern','sunset','Maghrib','ٱللَّٰهُ أَكْبَر'],
- [975,'Helping hands','Wash veg, stir, set the table','hands','dusk',null,'جَزَاكَ ٱللَّٰهُ خَيْرًا'],
- [1020,'Family dinner','No screens. Everyone shares one thing','plate','dusk',null,'ٱلْحَمْدُ لِلَّٰه'],
- [1065,'Dad time','Wrestle, chase, build. "Stop" means stop','run','dusk','Isha','مَا شَاءَ ٱللَّٰه'],
- [1095,'Bath & teeth','Same order every night','drop','night',null,'سُبْحَانَ ٱللَّٰه'],
- [1125,'Bedtime','Dua, Ayat al-Kursi, one story, lights out','bed','night',null,'بِٱسْمِكَ ٱللَّٰهُمَّ أَمُوتُ وَأَحْيَا'],
- [1155,'Sleep time','Sweet dreams. See you at Fajr','crescent','night',null,'تُصْبِحُونَ عَلَىٰ خَيْر']
+ [390,'Wake up & Fajr','Pray with Dad. Say "Alhamdulillah"','sun','dawn','Fajr'],
+ [420,'Dress & breakfast','Dress yourself, Bismillah, clear your plate','shirt','day'],
+ [465,'Morning circle','One surah or dua, one song, check the weather','book','day'],
+ [480,'Free play','Blocks, Duplo, play kitchen, dolls','blocks','day'],
+ [570,'Outside time','Any weather. Run, climb, jump in puddles','tree','day'],
+ [660,'Snack','Help make it: peel, wash, spread','apple','day'],
+ [675,W[0],W[1],'star','day'],
+ [705,'Lunch & Dhuhr','Set the table and eat together','plate','day','Dhuhr'],
+ [750,'Nap or quiet time','Books, puzzles or Quran audio. Lights low','crescent','golden','Asr'],
+ [870,'Snack & tidy-up','Every toy back in its box','broom','golden'],
+ [900,'Afternoon',W[2],'run','golden'],
+ [960,'Maghrib together','Lights on, short dua','lantern','maghrib','Maghrib'],
+ [975,'Helping hands','Wash veg, stir, set the table','hands','maghrib'],
+ [1020,'Family dinner','No screens. Everyone shares one thing','plate','night'],
+ [1065,'Dad time','Wrestle, chase, build. "Stop" means stop','run','night','Isha'],
+ [1095,'Bath & teeth','Same order every night','drop','night'],
+ [1125,'Bedtime','Dua, Ayat al-Kursi, one story, lights out','bed','night'],
+ [1155,'Sleep time','Sweet dreams. See you at Fajr','crescent','night']
 ];
-const $=id=>document.getElementById(id);
 const fmt=m=>{const h=Math.floor(m/60)%24;return `${(h%12)||12}:${String(m%60).padStart(2,'0')}`};
-const shelf=$('shelf');
-shelf.innerHTML=B.map((b,i)=>`<button class="tile" data-i="${i}"><div class="poster">${scene(b[4],1)}<div class="sh"></div><div class="ic">${ico(b[3])}</div></div><div class="cap"><b>${b[1]}</b><small>${fmt(b[0])}${b[5]?' · '+b[5]:''}</small></div></button>`).join('');
-const tiles=[...shelf.children];
-$('theme').textContent=`${DAYS[day]} · ${W[0]}`;
-let nowI=0,focusI=null,bdKind=null,bdFront='bdA';
-function setBackdrop(k){
- if(k===bdKind)return;bdKind=k;
- const back=bdFront==='bdA'?'bdB':'bdA';
- $(back).innerHTML=scene(k,0);$(back).style.opacity=1;$(bdFront).style.opacity=0;bdFront=back;
-}
-function curIndex(m){if(m<B[0][0])return B.length-1;let k=0;for(let i=0;i<B.length;i++)if(m>=B[i][0])k=i;return k}
-let lastShow='';
-function show(i,isNow,m){
- const key=i+'|'+isNow+'|'+m;if(key===lastShow)return;lastShow=key;
- const b=B[i],end=i<B.length-1?B[i+1][0]:B[0][0]+1440;
- $('label').textContent=isNow?'Now':'Later today';
- $('title').textContent=b[1];$('desc').textContent=b[2];$('ar').textContent=b[6];
- $('salah').innerHTML=b[5]?`<span class="salah">${b[5]}</span>`:'';
- let mm=m;if(isNow&&i===B.length-1&&m<B[0][0])mm=m+1440;
- const pct=isNow?Math.min(100,Math.max(0,(mm-b[0])/(end-b[0])*100)):0,left=Math.max(0,end-mm);
- $('bar').style.width=pct+'%';
- $('left').textContent=isNow?(left>=60?`${Math.floor(left/60)} hr ${left%60} min left`:`${left} min left`):`Starts at ${fmt(b[0])}`;
- setBackdrop(b[4]);$('feat').innerHTML=scene(b[4],1);
- $('nextList').innerHTML=[1,2,3].map(k=>B[(i+k)%B.length]).map(n=>`<div class="row"><div class="th">${scene(n[4],1)}</div><div><b>${n[1]}</b><span>${fmt(n[0])}${n[5]?' · '+n[5]:''}</span></div></div>`).join('');
-}
 const mins=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
-function tick(){
- const d=new Date(),m=mins();
- $('time').textContent=d.toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true});
- $('date').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
- nowI=curIndex(m);
- tiles.forEach((t,i)=>{t.classList.toggle('now',i===nowI);t.classList.toggle('past',i<nowI&&m>=B[0][0])});
- if(focusI===null)show(nowI,true,m);
-}
-function focus(i){focusI=i;tiles.forEach(t=>t.classList.remove('focus'));document.querySelectorAll('.ab.focus').forEach(b=>b.classList.remove('focus'));const t=tiles[i];t.classList.add('focus');t.focus({preventScroll:true});t.scrollIntoView({behavior:'auto',inline:'center',block:'nearest'});show(i,i===nowI,mins())}
-// ---- Adhkar (recordings by Mishary Alafasy, streamed from archive.org via MakkahLive) ----
+function curIndex(m){if(m<B[0][0])return B.length-1;let k=0;for(let i=0;i<B.length;i++)if(m>=B[i][0])k=i;return k}
+
+// ---- adhkar (Mishary Alafasy, streamed from archive.org via MakkahLive) -----
 const AU='https://archive.org/download/makkah-live.-net-athkar-01/MakkahLive.Net_athkar_';
 const ADH=[
- {id:'wake',s:'Waking up',t:'Waking up',ar:'أَذْكَارُ ٱلِاسْتِيقَاظ',u:AU+'01.mp3',sc:'dawn',from:360,to:420},
- {id:'morning',s:'Morning',t:'Morning adhkar',ar:'أَذْكَارُ ٱلصَّبَاح',u:AU+'03.mp3',sc:'morning',from:420,to:705},
- {id:'evening',s:'Evening',t:'Evening adhkar',ar:'أَذْكَارُ ٱلْمَسَاء',u:AU+'04.mp3',sc:'sunset',from:750,to:1095},
- {id:'sleep',s:'Bedtime',t:'Before sleep',ar:'أَذْكَارُ ٱلنَّوْم',u:AU+'11.mp3',sc:'night',from:1095,to:1440}
+ {id:'wake',t:'Waking up',ar:'أَذْكَارُ ٱلِاسْتِيقَاظ',u:AU+'01.mp3',art:'dawn',from:360,to:420},
+ {id:'morning',t:'Morning adhkar',ar:'أَذْكَارُ ٱلصَّبَاح',u:AU+'03.mp3',art:'day',from:420,to:705},
+ {id:'evening',t:'Evening adhkar',ar:'أَذْكَارُ ٱلْمَسَاء',u:AU+'04.mp3',art:'maghrib',from:750,to:1095},
+ {id:'sleep',t:'Before sleep',ar:'أَذْكَارُ ٱلنَّوْم',u:AU+'11.mp3',art:'night',from:1095,to:1440}
 ];
-// routine tiles that have a recording: OK on them plays it
-const TILE_ADH={0:'wake',2:'morning',11:'evening',16:'sleep'};
-const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#1a1405"/></svg>';
-const PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#1a1405"/></svg>';
-const adhEl=$('adh');
-adhEl.innerHTML=ADH.map((a,i)=>`<button class="glass ab" data-a="${i}"><span class="pl">${PLAY}</span><span>${a.s}</span></button>`).join('');
-const abs=[...adhEl.children];
-const suggested=()=>{const m=mins();return ADH.findIndex(a=>m>=a.from&&m<a.to)};
-function markSuggested(){const k=suggested();abs.forEach((b,i)=>b.classList.toggle('sug',i===k))}
-let zone=null,adhI=0; // zone: null (resting on now), 'shelf' or 'adh'
+const suggested=()=>{const m=mins();const k=ADH.findIndex(a=>m>=a.from&&m<a.to);return k<0?3:k};
+
+// ---- stickers ----------------------------------------------------------------
+const FEED='https://api.github.com/repos/BKAY-ai/kids-day-firetv/contents/stickers.json';
+const KIDS=['Yahya','Leyla'];
+const SK={star:['#f7d070','#c9962c','<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="#fff"/>'],
+ heart:['#f28aa0','#c23b5a','<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z" fill="#fff"/>'],
+ moon:['#9fb4f5','#3a4fb0','<path d="M15 3a9 9 0 1 0 6 15.5A7.5 7.5 0 0 1 15 3z" fill="#fff"/>'],
+ sun:['#ffc66b','#e07a2c','<circle cx="12" cy="12" r="4.5" fill="#fff"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'],
+ medal:['#5fd3a6','#1f8a6e','<circle cx="12" cy="14" r="5.5" fill="#fff"/><path d="M8 2l4 7 4-7" stroke="#fff" stroke-width="2" fill="none"/>'],
+ lantern:['#e7b8ff','#7a52d6','<path d="M12 2v2M9 4h6l1 3H8zM8 7c-1 2-1 8 0 11h8c1-3 1-9 0-11zM8 18l1 3h6l1-3z" fill="#fff"/>']};
+let skN=0;
+const badge=t=>{const k=SK[t]||SK.star,id='k'+(skN++);return `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${k[0]}"/><stop offset="1" stop-color="${k[1]}"/></radialGradient></defs><circle cx="24" cy="24" r="22" fill="url(#${id})"/><circle cx="24" cy="24" r="21" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/><g transform="translate(12 12)">${k[2]}</g></svg>`};
+let STICKERS=[];
+function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+const mine=k=>{const ws=weekStart();return STICKERS.filter(x=>x.kid===k&&new Date(x.at)>=ws)};
+
+// ---- artwork ------------------------------------------------------------------
+let artNow=null,artFront='artA';
+function setArt(k){if(k===artNow)return;artNow=k;const back=artFront==='artA'?'artB':'artA';$(back).src=`art/${k}.jpg`;$(back).style.opacity=1;$(artFront).style.opacity=0;artFront=back}
+
+// ---- pages ---------------------------------------------------------------------
+const TABS=[['today','Today','today'],['plan','Plan','list'],['week','Week','grid'],['adhkar','Adhkar','crescent']];
+$('tabs').innerHTML=TABS.map(([id,l,ic])=>`<button class="tab" data-t="${id}">${ico(ic,'currentColor')}${l}</button>`).join('');
+const tabEls=[...$('tabs').children];
+let tab=0,zone='content',ci=0; // zone: 'tabs' or 'content'
+function cardsOf(){return [...document.querySelectorAll(`#p-${TABS[tab][0]} .card`)]}
+function paintFocus(){
+ tabEls.forEach((t,i)=>{t.classList.toggle('on',i===tab);t.classList.toggle('focus',zone==='tabs'&&i===tab)});
+ document.querySelectorAll('.card.focus').forEach(c=>c.classList.remove('focus'));
+ const cs=cardsOf();if(zone==='content'&&cs.length){ci=Math.max(0,Math.min(cs.length-1,ci));cs[ci].classList.add('focus')}
+ $('hint').textContent=zone==='tabs'?'◀ ▶ change page   ▼ go down   Back home':(cs.length?'◀ ▶ move   OK select   ▲ pages':'▲ pages   Back home');
+}
+function setTab(i){tab=(i+TABS.length)%TABS.length;document.querySelectorAll('.page').forEach((p,k)=>p.classList.toggle('on',k===tab));ci=tab===3?suggested():0;render(true)}
+
+let last='';
+function render(force){
+ const d=new Date(),m=d.getHours()*60+d.getMinutes(),i=curIndex(m),b=B[i];
+ $('time').textContent=d.toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true}).toUpperCase();
+ $('date').textContent=`${DAYS[day]} · ${W[0]}`;
+ setArt(b[4]);
+ const key=m+'|'+tab+'|'+STICKERS.length;
+ if(!force&&key===last){paintFocus();return}last=key;
+ // today
+ $('today').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+ $('sIcon').innerHTML=ico(b[3]);$('sTitle').textContent='Now: '+b[1];
+ $('sSalah').innerHTML=b[5]?`<span class="salah">${b[5]}</span>`:'';
+ const end=i<B.length-1?B[i+1][0]:B[0][0]+1440,mm=(i===B.length-1&&m<B[0][0])?m+1440:m,left=Math.max(0,end-mm);
+ $('sSub').textContent=`${b[2]} · ${left>=60?Math.floor(left/60)+' hr '+(left%60)+' min':left+' min'} left`;
+ $('sBar').style.width=Math.min(100,Math.max(0,(mm-b[0])/(end-b[0])*100))+'%';
+ const n=B[(i+1)%B.length],a=ADH[suggested()];
+ const kid=(k,c)=>{const s=mine(k);return `<button class="card"><div class="top"><span class="nm" style="color:${c}">${k}</span><span class="tag">Stickers this week</span></div><div class="big">${s.length}</div><div class="badges">${s.slice(-6).map(x=>badge(x.type)).join('')||'<span class="k">None yet. Be kind, be brave!</span>'}</div></button>`};
+ $('cards').innerHTML=kid('Yahya','var(--yahya)')+kid('Leyla','var(--leyla)')+
+  `<button class="card"><div class="top"><span class="nm">Up next</span>${n[5]?`<span class="salah">${n[5]}</span>`:''}</div><div class="k">Starts</div><div class="big">${fmt(n[0])}</div><div class="ln">${ico(n[3])}${esc(n[1])}</div></button>`+
+  `<button class="card" data-adh="${a.id}"><div class="top"><span class="nm" style="color:var(--gold)">${a.t}</span></div><div class="k">Press OK to listen</div><div class="play">${PLAY}</div></button>`;
+ // plan
+ $('plan').innerHTML=B.map((x,k)=>`<div class="pr ${k===i?'now':k<i&&m>=B[0][0]?'past':''}"><span class="t">${fmt(x[0])}</span><b>${esc(x[1])}</b>${x[5]?`<span class="salah">${x[5]}</span>`:'<span></span>'}</div>`).join('');
+ // week (Monday first)
+ $('week').innerHTML=[1,2,3,4,5,6,0].map(k=>`<div class="wd ${k===day?'today':''}"><div class="d">${DAYS[k]}</div><div class="th">${WEEK[k][0]}</div><div class="k">Morning</div><div class="v">${WEEK[k][1]}</div><div class="k">Afternoon</div><div class="v">${WEEK[k][2]}</div></div>`).join('');
+ // adhkar
+ const sg=suggested();
+ $('adhCards').innerHTML=ADH.map((x,k)=>`<button class="card" data-adh="${x.id}"><div class="top"><span class="nm" style="${k===sg?'color:var(--gold)':''}">${x.t}</span></div><div class="k" lang="ar" style="font-family:Amiri,serif;font-size:1.8vw;color:var(--gold)">${x.ar}</div><div class="play">${PLAY}</div></button>`).join('');
+ paintFocus();
+}
+
+// ---- player ---------------------------------------------------------------------
 const audio=new Audio();audio.preload='none';let playing=null;
 const t2=s=>isFinite(s)?`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`:'--:--';
-function plState(){const on=!audio.paused;$('plBtn').innerHTML=on?PAUSE:PLAY}
-audio.addEventListener('playing',()=>{$('player').classList.remove('loading');plState()});
-audio.addEventListener('pause',plState);
-audio.addEventListener('waiting',()=>$('player').classList.add('loading'));
+const plState=()=>{$('plBtn').innerHTML=audio.paused?PLAY:PAUSE};
+audio.addEventListener('playing',plState);audio.addEventListener('pause',plState);
 audio.addEventListener('timeupdate',()=>{$('plCur').textContent=t2(audio.currentTime);$('plDur').textContent=t2(audio.duration);$('plBar').style.width=(audio.duration?audio.currentTime/audio.duration*100:0)+'%'});
 audio.addEventListener('ended',closePlayer);
-audio.addEventListener('error',()=>{$('player').classList.remove('loading');$('plBy').textContent='Could not load the recording. Check the TV is online.';plState()});
-function openPlayer(id){
- const a=ADH.find(x=>x.id===id);if(!a)return;playing=a;
- $('plArt').innerHTML=scene(a.sc,0);$('plAr').textContent=a.ar;$('plTitle').textContent=a.t;$('plBy').textContent='Recited by Mishary Alafasy';
- $('plBar').style.width='0';$('plCur').textContent='0:00';$('plDur').textContent='--:--';
- $('player').classList.add('on','loading');clearTimeout(idle);
- if(audio.src!==a.u)audio.src=a.u;audio.currentTime=0;audio.play().catch(()=>{$('player').classList.remove('loading');plState()});plState();
-}
-function closePlayer(){audio.pause();playing=null;$('player').classList.remove('on','loading');arm()}
-function clearFocus(){tiles.forEach(t=>t.classList.remove('focus'));abs.forEach(b=>b.classList.remove('focus'))}
-function focusAdh(i){zone='adh';adhI=(i+abs.length)%abs.length;focusI=null;clearFocus();tick();abs[adhI].classList.add('focus');abs[adhI].focus({preventScroll:true})}
-function back(){zone=null;focusI=null;clearFocus();tick();tiles[nowI].classList.add('focus');tiles[nowI].scrollIntoView({behavior:'auto',inline:'center',block:'nearest'})}
-// the Fire TV app calls this when the remote's Back button is pressed; returns true if it handled it
-window.tvBack=()=>{if(playing){closePlayer();return true}if(zone!==null||focusI!==null){back();return true}return false};
-let idle;const arm=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(!playing)back()},20000)};
-function ok(){
- if(zone==='adh')return openPlayer(ADH[adhI].id);
- const i=focusI===null?nowI:focusI;
- if(TILE_ADH[i])return openPlayer(TILE_ADH[i]);
- if(zone===null){const k=suggested();if(k>=0)return openPlayer(ADH[k].id)}
- back();
-}
+audio.addEventListener('error',()=>{$('plBy').textContent='Could not load the recording. Check the TV is online.';plState()});
+function openPlayer(id){const a=ADH.find(x=>x.id===id);if(!a)return;playing=a;
+ $('plArt').src=`art/${a.art}.jpg`;$('plAr').textContent=a.ar;$('plTitle').textContent=a.t;$('plBy').textContent='Recited by Mishary Alafasy';
+ $('plBar').style.width='0';$('plCur').textContent='0:00';$('plDur').textContent='--:--';$('player').classList.add('on');
+ if(audio.src!==a.u)audio.src=a.u;audio.currentTime=0;audio.play().catch(plState);plState()}
+function closePlayer(){audio.pause();playing=null;$('player').classList.remove('on');arm()}
+
+// ---- remote ------------------------------------------------------------------------
+function home(){zone='content';setTab(0)}
+let idle;const arm=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(!playing&&(tab!==0||zone!=='content'))home()},60000)};
+window.tvBack=()=>{if(playing){closePlayer();return true}if(tab!==0||zone==='tabs'){home();return true}return false};
 document.addEventListener('keydown',e=>{
  const k=e.key;
  if(playing){
@@ -365,71 +303,40 @@ document.addEventListener('keydown',e=>{
   else if(k==='Escape'||k==='Backspace'){e.preventDefault();closePlayer()}
   return;
  }
- if(k==='ArrowUp'){e.preventDefault();if(zone!=='adh'){const s=suggested();focusAdh(s>=0?s:0)}}
- else if(k==='ArrowDown'){e.preventDefault();if(zone==='adh'){zone='shelf';abs.forEach(b=>b.classList.remove('focus'));focus(nowI)}}
- else if(k==='ArrowRight'||k==='ArrowLeft'){e.preventDefault();const d=k==='ArrowRight'?1:-1;
-  if(zone==='adh')focusAdh(adhI+d);else{zone='shelf';const s=focusI===null?nowI:focusI;focus(Math.max(0,Math.min(B.length-1,s+d)))}}
- else if(k==='Enter'||k===' '){e.preventDefault();ok()}
- else if(k==='Escape'||k==='Backspace'){e.preventDefault();back()}
- arm();
+ const cs=cardsOf();
+ if(k==='ArrowUp'){e.preventDefault();zone='tabs'}
+ else if(k==='ArrowDown'){e.preventDefault();zone='content'}
+ else if(k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();const d=k==='ArrowRight'?1:-1;
+  if(zone==='tabs')setTab(tab+d);else if(cs.length)ci=Math.max(0,Math.min(cs.length-1,ci+d));}
+ else if(k==='Enter'||k===' '){e.preventDefault();
+  if(zone==='tabs')zone='content';else{const c=cs[ci];if(c&&c.dataset.adh)openPlayer(c.dataset.adh)}}
+ else if(k==='Escape'||k==='Backspace'){e.preventDefault();window.tvBack()}
+ paintFocus();arm();
 });
-tiles.forEach((t,i)=>t.addEventListener('click',()=>{zone='shelf';if(focusI===i){ok()}else focus(i);arm()}));
-abs.forEach((b,i)=>b.addEventListener('click',()=>openPlayer(ADH[i].id)));
-$('plBtn').addEventListener('click',()=>audio.paused?audio.play():audio.pause());
+document.addEventListener('click',e=>{const t=e.target.closest('.tab');if(t){zone='tabs';setTab(tabEls.indexOf(t));return}
+ const c=e.target.closest('.card');if(c&&c.dataset.adh)openPlayer(c.dataset.adh)});
 
-// ---- Stickers -------------------------------------------------------------
-// Dad posts a sticker in Claude; Claude adds it to the feed below; the TV checks every minute.
-const FEED='https://api.github.com/repos/BKAY-ai/kids-day-firetv/contents/stickers.json'; // stickers.json in this app's repo
-const KIDS=['Yahya','Leyla'];
-const SK={star:['#f7d070','#c9962c','<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="#fff"/>'],
- heart:['#f28aa0','#c23b5a','<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z" fill="#fff"/>'],
- moon:['#9fb4f5','#3a4fb0','<path d="M15 3a9 9 0 1 0 6 15.5A7.5 7.5 0 0 1 15 3z" fill="#fff"/>'],
- sun:['#ffc66b','#e07a2c','<circle cx="12" cy="12" r="4.5" fill="#fff"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'],
- medal:['#5fd3a6','#1f8a6e','<circle cx="12" cy="14" r="5.5" fill="#fff"/><path d="M8 2l4 7 4-7" stroke="#fff" stroke-width="2" fill="none"/>'],
- lantern:['#e7b8ff','#7a52d6','<path d="M12 2v2M9 4h6l1 3H8zM8 7c-1 2-1 8 0 11h8c1-3 1-9 0-11zM8 18l1 3h6l1-3z" fill="#fff"/>']};
-let skN=0;
-const badge=t=>{const k=SK[t]||SK.star,id='k'+(skN++);return `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${k[0]}"/><stop offset="1" stop-color="${k[1]}"/></radialGradient></defs><circle cx="24" cy="24" r="22" fill="url(#${id})"/><circle cx="24" cy="24" r="21" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/><ellipse cx="18" cy="13" rx="10" ry="5" fill="rgba(255,255,255,.35)"/><g transform="translate(12 12)">${k[2]}</g></svg>`};
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
-function drawJars(list){
- const ws=weekStart();
- $('jars').innerHTML=KIDS.map(k=>{const mine=list.filter(x=>x.kid===k&&new Date(x.at)>=ws);
-  const icons=mine.slice(-5).map(x=>badge(x.type)).join('');
-  return `<div class="glass jar"><b>${k}</b>${mine.length?`<div class="row2">${icons}</div>`:'<span class="none">No stickers yet</span>'}<span class="n">${mine.length}</span></div>`}).join('');
-}
-const queue=[];let partying=false;
-const dingSound=new Audio('sounds/sticker.mp3');dingSound.preload='auto';dingSound.volume=.9;
-function celebrate(){
- if(partying||!queue.length)return;partying=true;const x=queue.shift();
- $('pBig').innerHTML=`<div class="big">${badge(x.type)}</div>`;
- $('pTitle').textContent=`MashaAllah, ${x.kid}!`;$('pNote').textContent=x.note||'';
+// ---- sticker celebration ------------------------------------------------------------
+const ding=new Audio('sounds/sticker.mp3');ding.preload='auto';ding.volume=.9;
+const queue=[];let partying=false,seen=null;
+function celebrate(){if(partying||!queue.length)return;partying=true;const x=queue.shift();
+ $('pBig').innerHTML=`<div class="bigb">${badge(x.type)}</div>`;$('pTitle').textContent=`MashaAllah, ${x.kid}!`;$('pNote').textContent=x.note||'';
  document.querySelectorAll('.spark').forEach(e=>e.remove());
- for(let i=0;i<28;i++){const e=document.createElement('i');e.className='spark';e.style.left='50%';e.style.top='45%';const a=Math.random()*6.28,r=20+Math.random()*30;e.style.setProperty('--dx',Math.cos(a)*r+'vw');e.style.setProperty('--dy',Math.sin(a)*r+'vh');e.style.background=['#d4af6a','#fff','#f28aa0','#5fd3a6'][i%4];document.body.appendChild(e)}
- $('party').classList.add('on');
- try{dingSound.currentTime=0;dingSound.play().catch(()=>{})}catch(e){}
- setTimeout(()=>{$('party').classList.remove('on');setTimeout(()=>{partying=false;celebrate()},900)},9000);
-}
-let seen=null;
-function take(list){
- list=(Array.isArray(list)?list:list.stickers||[]).filter(x=>x&&KIDS.includes(x.kid)&&x.at);
- drawJars(list);
- if(seen===null){ // first look: anything older than 15 minutes, or already shown on this TV, counts as seen
-  let old=[];try{old=JSON.parse(localStorage.getItem('seenStickers')||'[]')}catch(e){}
+ for(let i=0;i<24;i++){const e=document.createElement('i');e.className='spark';const a=Math.random()*6.28,r=18+Math.random()*28;e.style.setProperty('--dx',Math.cos(a)*r+'vw');e.style.setProperty('--dy',Math.sin(a)*r+'vh');e.style.background=['#e8c26a','#fff','#ff8ac0','#7cc4ff'][i%4];document.body.appendChild(e)}
+ $('party').classList.add('on');try{ding.currentTime=0;ding.play().catch(()=>{})}catch(e){}
+ setTimeout(()=>{$('party').classList.remove('on');setTimeout(()=>{partying=false;celebrate()},700)},9000)}
+function take(j){
+ const list=(Array.isArray(j)?j:j.stickers||[]).filter(x=>x&&KIDS.includes(x.kid)&&x.at);STICKERS=list;
+ if(seen===null){let old=[];try{old=JSON.parse(localStorage.getItem('seenStickers')||'[]')}catch(e){}
   seen=new Set(old.concat(list.filter(x=>Date.now()-new Date(x.at)>15*60000).map(x=>String(x.id))))}
  for(const x of list){const id=String(x.id);if(!seen.has(id)){seen.add(id);queue.push(x)}}
  try{localStorage.setItem('seenStickers',JSON.stringify([...seen].slice(-300)))}catch(e){}
- celebrate();
-}
-async function poll(){
- if(!FEED)return;
- try{const r=await fetch(FEED+(FEED.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});if(!r.ok)return;let j=await r.json();
-  if(j&&j.content){j=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))))}take(j)}catch(e){}
-}
-drawJars([]);
-if(location.hash==='#demo'){const t=Date.now();take([{id:'d1',kid:'Yahya',type:'star',at:new Date(t-3600e3).toISOString()},{id:'d2',kid:'Leyla',type:'heart',at:new Date(t-7200e3).toISOString()},{id:'d3',kid:'Leyla',type:'medal',note:'Sample: tidied every toy away by herself',at:new Date().toISOString()}])}
-poll();setInterval(poll,90000); // GitHub allows 60 checks an hour without signing in, so every 90 seconds
-tick();markSuggested();setInterval(()=>{tick();markSuggested()},15000);
-setTimeout(()=>{tiles[nowI].classList.add('focus');tiles[nowI].scrollIntoView({inline:'center',block:'nearest'})},300);
+ render(true);celebrate()}
+async function poll(){try{const r=await fetch(FEED+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;let j=await r.json();
+ if(j&&j.content)j=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));take(j)}catch(e){}}
+
+render(true);setInterval(()=>render(false),15000);
+poll();setInterval(poll,90000); // GitHub allows 60 checks an hour without a key
 }
 </script>
 </body>
