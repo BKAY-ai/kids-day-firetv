@@ -413,7 +413,7 @@ const HADITH=[
 ];
 function hadithToday(d){const start=new Date(d.getFullYear(),0,0);const n=Math.floor((d-start)/864e5);return HADITH[n%HADITH.length]}
 
-// ---- salah times for Luton: Muslim World League angles (Fajr 18°, Isha 17°), Hanafi Asr ----
+// ---- salah times for Luton: Muslim World League angles (Fajr 18°, Isha 17°), Hanbali (standard) Asr: shadow = object length ----
 // Prayer times for one place and date (standard astronomical method, as used by PrayTimes.org).
 // fajrAngle/ishaAngle in degrees below the horizon; asr: 1 = Shafi'i/standard, 2 = Hanafi.
 // High latitudes (UK summer): "angle-based" rule caps Fajr/Isha at a share of the night.
@@ -450,7 +450,7 @@ function prayerTimes(date,lat,lng,{fajrAngle=18,ishaAngle=17,asr=2}={}){
 const PLACE={lat:51.8787,lng:-0.4200};
 const SAL=[['fajr','Fajr','الفجر'],['dhuhr','Dhuhr','الظهر'],['asr','Asr','العصر'],['maghrib','Maghrib','المغرب'],['isha','Isha','العشاء']];
 let salDay='',SALT=null;
-function salahToday(d){const k=d.toDateString();if(k!==salDay){salDay=k;SALT=prayerTimes(d,PLACE.lat,PLACE.lng,{fajrAngle:18,ishaAngle:17,asr:2})}return SALT}
+function salahToday(d){const k=d.toDateString();if(k!==salDay){salDay=k;SALT=prayerTimes(d,PLACE.lat,PLACE.lng,{fajrAngle:18,ishaAngle:17,asr:1})}return SALT}
 
 function salahIn(k){const t=salahToday(new Date()),a=B[k][0],b=k+1<B.length?B[k+1][0]:1440,f=k===0?0:a;
  return SAL.filter(([key])=>t[key]>=f&&t[key]<b).map(([,en])=>en).join(' · ')}
