@@ -646,6 +646,10 @@ function celebrate(){if(partying||!queue.length)return;partying=true;const x=que
  if(treat)setTimeout(()=>{try{ding.currentTime=0;ding.play().catch(()=>{})}catch(e){}},1600);
  setTimeout(()=>{$('party').classList.remove('on');setTimeout(()=>{partying=false;celebrate()},700)},treat?12000:9000)}
 function take(j){
+ // remote "show now" for testing pop-ups: {"show":{"id":"t1","what":"kahf"|"adhan"}} in stickers.json, shown once per id, within 30 min
+ try{const sh=j&&j.show;if(sh&&sh.id&&!(sh.at&&Date.now()-new Date(sh.at)>30*60000)){const k='shown-'+sh.id;if(!localStorage.getItem(k)){localStorage.setItem(k,'1');
+  if(sh.what==='kahf'){$('kpIcon').innerHTML=ico('crescent','#ffd56b');$('kahfPop').classList.add('on');try{ding.currentTime=0;ding.play().catch(()=>{})}catch(e){}}
+  else if(sh.what==='adhan'){announced='';const d=new Date(),t=salahToday(d),m=d.getHours()*60+d.getMinutes();const nx=SAL.find(([k])=>t[k]>m)||SAL[0];const save=t[nx[0]];t[nx[0]]=m;salahCheck(d,m);t[nx[0]]=save}}}}catch(e){}
  const list=(Array.isArray(j)?j:j.stickers||[]).filter(x=>x&&KIDS.includes(x.kid)&&x.at);STICKERS=list;
  if(seen===null){let old=[];try{old=JSON.parse(localStorage.getItem('seenStickers')||'[]')}catch(e){}
   seen=new Set(old.concat(list.filter(x=>Date.now()-new Date(x.at)>15*60000).map(x=>String(x.id))))}
