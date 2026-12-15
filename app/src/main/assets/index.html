@@ -146,11 +146,14 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 .hadith .hr{font-size:1.05vw;color:var(--dim)}
 #today,.status,.sub,.bar,.hijri{max-width:56vw}
 
-.salahrow{display:flex;gap:.7vw;margin-top:1.4vw;flex-wrap:wrap}
-.sp{display:flex;align-items:baseline;gap:.5vw;padding:.45vw 1vw;border-radius:99px;background:rgba(25,0,25,.38);font-size:1.25vw;font-variant-numeric:tabular-nums}
+.salahrow{display:flex;gap:.8vw;margin-top:1.5vw;flex-wrap:wrap}
+.sp{display:flex;align-items:baseline;gap:.6vw;padding:.6vw 1.3vw;border-radius:99px;background:rgba(25,0,25,.38);font-size:1.6vw;font-variant-numeric:tabular-nums}
 .sp b{font-weight:800}
-.sp.next{background:var(--gold);color:#1d1503}
-.sp.past{opacity:.5}
+.sp i{font-style:normal;font-size:1.1vw;font-weight:700;opacity:.85}
+.sp.now{background:var(--gold);color:#1d1503;transform:scale(1.08);margin:0 .5vw}
+.sp.now i{background:#1d1503;color:var(--gold);padding:.15vw .6vw;border-radius:99px;opacity:1}
+.sp.next{box-shadow:inset 0 0 0 .18vw var(--gold)}
+.sp.past{opacity:.45}
 .jobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7vw 2vw;margin-top:1.6vw;max-width:72vw}
 .jh{font-size:2vw;font-weight:800;padding-left:.4vw}
 .card.job{min-height:0;flex-direction:row;align-items:center;gap:1vw;padding:.8vw 1.2vw;border-radius:1.2vw}
@@ -164,17 +167,6 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 #salahPop .box{background:rgba(25,0,40,.94)}
 #salahPop .credit{margin-top:1vw;font-size:1vw;opacity:.55}
 
-.salgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.4vw;margin-top:3vw}
-.sc{background:var(--card);border-radius:1.6vw;padding:2vw 1.4vw;text-align:center}
-.sc .sn{font-size:2.2vw;font-weight:800}
-.sc .sa{font:2.4vw Amiri,serif;color:var(--gold);margin:.4vw 0 .8vw}
-.sc .stt{font-size:4.4vw;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.sc .snote{font-size:1.3vw;margin-top:.6vw;min-height:1.6vw;opacity:.8}
-.sc.next{background:var(--gold);color:#1d1503}
-.sc.next .sa{color:#1d1503}
-.sc.now{box-shadow:inset 0 0 0 .25vw var(--gold)}
-.sc.past{opacity:.5}
-.salfoot{margin-top:2.4vw;font-size:1.6vw;opacity:.75}
 </style>
 </head>
 <body>
@@ -202,13 +194,6 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
     <h1>Jobs for today</h1>
     <div class="sub">Press OK when a job is done. Finish them all to win a medal!</div>
     <div class="jobs" id="jobs"></div>
-  </section>
-
-  <section class="page" id="p-salah">
-    <h1>Salah times</h1>
-    <div class="sub" id="salSub"></div>
-    <div class="salgrid" id="salGrid"></div>
-    <div class="salfoot" id="salFoot"></div>
   </section>
 
   <section class="page" id="p-plan">
@@ -507,8 +492,8 @@ let artNow=null,artFront='artA';
 function setArt(k){k='pink';if(k===artNow)return;artNow=k;const back=artFront==='artA'?'artB':'artA';$(back).src=`art/${k}.jpg`;$(back).style.opacity=1;$(artFront).style.opacity=0;artFront=back}
 
 // ---- pages ---------------------------------------------------------------------
-const TABS=[['today','Today','today'],['jobs','Jobs','check'],['salah','Salah','mosque'],['plan','Plan','list'],['week','Week','grid'],['adhkar','Adhkar','crescent']];
-const ADT=5,JOBT=1;
+const TABS=[['today','Today','today'],['jobs','Jobs','check'],['plan','Plan','list'],['week','Week','grid'],['adhkar','Adhkar','crescent']];
+const ADT=4,JOBT=1;
 $('tabs').innerHTML=TABS.map(([id,l,ic])=>`<button class="tab" data-t="${id}">${ico(ic,'currentColor')}${l}</button>`).join('');
 const tabEls=[...$('tabs').children];
 let tab=0,zone='content',ci=0; // zone: 'tabs' or 'content'
@@ -545,23 +530,15 @@ function render(force){
  $('cards').innerHTML=kid('Yahya','var(--yahya)')+kid('Leyla','var(--leyla)')+
   `<button class="card"><div class="top"><span class="nm">Up next</span>${salahIn(B.indexOf(n))?`<span class="salah">${salahIn(B.indexOf(n))}</span>`:''}</div><div class="k">Starts</div><div class="big">${fmt(n[0])}</div><div class="ln">${ico(n[3])}${esc(n[1])}</div></button>`+
   `<button class="card" data-ch="${sg}"><div class="top"><span class="nm" style="color:var(--gold)">${a.t}</span><span class="tag">${a.d.length} duas</span></div><div class="k" lang="ar" style="font-family:Amiri,serif;font-size:1.8vw;color:var(--gold)">${a.ar}</div><div class="k">Press OK to open</div></button>`;
- // salah
- {const t=salahToday(d);let nx=SAL.findIndex(([k])=>t[k]>m);
-  $('salahRow').innerHTML=SAL.map(([k,en],j)=>`<span class="sp ${j===nx?'next':t[k]<=m?'past':''}"><b>${en}</b>${fmt(t[k])}</span>`).join('');
+ // salah row on Today: the prayer whose time it is now is gold, next one outlined with a countdown
+ {const t=salahToday(d),nx=SAL.findIndex(([k])=>t[k]>m);let cur=-1;SAL.forEach(([k],j)=>{if(t[k]<=m)cur=j});if(cur===0&&m>=t.sunrise)cur=-1;
+  const left=x=>{const h=Math.floor(x/60),mm=x%60;return 'in '+(h?h+'h ':'')+mm+'m'};
+  $('salahRow').innerHTML=SAL.map(([k,en],j)=>`<span class="sp ${j===cur?'now':j===nx?'next':t[k]<=m?'past':''}"><b>${en}</b>${fmt(t[k])}${j===cur?'<i>Now</i>':j===nx?`<i>${left(t[k]-m)}</i>`:''}</span>`).join('');
   $('planSalah').textContent='Salah today: '+SAL.map(([k,en])=>`${en} ${fmt(t[k])}`).join(' · ')}
  // jobs
  {const js=jobsState();let h='<div class="jh" style="color:var(--yahya)">Yahya</div><div class="jh" style="color:var(--leyla)">Leyla</div>';
   JOBS.forEach(([lab,ic],i)=>{for(const kid of KIDS){const done=js[kid][i];h+=`<button class="card job ${done?'done':''}" data-job="${kid}|${i}"><span class="tick">${done?ico('check','#1d1503'):''}</span>${ico(ic)}<span class="jl">${lab}</span></button>`}});
   $('jobs').innerHTML=h}
- // salah page
- {const t=salahToday(d),nx=SAL.findIndex(([k])=>t[k]>m),left=x=>{const h=Math.floor(x/60),mm=x%60;return (h?h+' hr ':'')+mm+' min'};
-  let cur=-1;SAL.forEach(([k],j)=>{if(t[k]<=m)cur=j});if(cur===0&&m>=t.sunrise)cur=-1;
-  $('salSub').textContent='Luton · '+d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-  $('salGrid').innerHTML=SAL.map(([k,en,ar],j)=>{const cls=j===nx?'next':j===cur?'now':t[k]<=m?'past':'';
-   const note=j===nx?'in '+left(t[k]-m):j===cur?'Now':t[k]<=m?'Done for today':'';
-   return `<div class="sc ${cls}"><div class="sn">${en}</div><div class="sa" lang="ar">${ar}</div><div class="stt">${fmt(t[k])}</div><div class="snote">${note}</div></div>`}).join('');
-  const tm=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
-  $('salFoot').textContent=`Sunrise ${fmt(t.sunrise)}`+(nx<0?` · Tomorrow's Fajr ${fmt(prayerTimes(tm,PLACE.lat,PLACE.lng,{fajrAngle:18,ishaAngle:17,asr:1}).fajr)}`:'')}
  // plan
  $('plan').innerHTML=B.map((x,k)=>`<div class="pr ${k===i?'now':k<i&&m>=B[0][0]?'past':''}"><span class="t">${fmt(x[0])}</span><b>${esc(x[1])}</b>${salahIn(k)?`<span class="salah">${salahIn(k)}</span>`:'<span></span>'}</div>`).join('');
  // week (Monday first)
