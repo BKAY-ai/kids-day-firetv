@@ -145,6 +145,23 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 .hadith .he{font-size:1.6vw;font-weight:700;line-height:1.35}
 .hadith .hr{font-size:1.05vw;color:var(--dim)}
 #today,.status,.sub,.bar,.hijri{max-width:56vw}
+
+.salahrow{display:flex;gap:.7vw;margin-top:1.4vw;flex-wrap:wrap}
+.sp{display:flex;align-items:baseline;gap:.5vw;padding:.45vw 1vw;border-radius:99px;background:rgba(25,0,25,.38);font-size:1.25vw;font-variant-numeric:tabular-nums}
+.sp b{font-weight:800}
+.sp.next{background:var(--gold);color:#1d1503}
+.sp.past{opacity:.5}
+.jobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7vw 2vw;margin-top:1.6vw;max-width:72vw}
+.jh{font-size:2vw;font-weight:800;padding-left:.4vw}
+.card.job{min-height:0;flex-direction:row;align-items:center;gap:1vw;padding:.8vw 1.2vw;border-radius:1.2vw}
+.card.job svg{width:1.8vw;height:1.8vw;flex:none}
+.card.job .tick{width:2.4vw;height:2.4vw;border-radius:50%;border:.2vw solid rgba(255,255,255,.7);display:grid;place-items:center;flex:none}
+.card.job .tick svg{width:1.5vw;height:1.5vw}
+.card.job .jl{font-size:1.5vw;font-weight:700}
+.card.job.done .tick{background:var(--green);border-color:var(--green)}
+.card.job.done .jl{opacity:.6;text-decoration:line-through}
+.card.job.focus{transform:scale(1.03)}
+#salahPop .box{background:rgba(25,0,40,.94)}
 </style>
 </head>
 <body>
@@ -163,12 +180,20 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
     <div class="sub" id="sSub"></div>
     <aside class="hadith" id="hadith"><div class="hl">Hadith of the day</div><div class="ha" id="hAr" lang="ar"></div><div class="he" id="hEn"></div><div class="hr" id="hRef"></div></aside>
     <div class="bar"><i id="sBar"></i></div>
+    <div class="salahrow" id="salahRow"></div>
     <div class="label" id="cardsLabel">Today</div>
     <div class="cards" id="cards"></div>
   </section>
 
+  <section class="page" id="p-jobs">
+    <h1>Jobs for today</h1>
+    <div class="sub">Press OK when a job is done. Finish them all to win a medal!</div>
+    <div class="jobs" id="jobs"></div>
+  </section>
+
   <section class="page" id="p-plan">
     <h1>Today's plan</h1>
+    <div class="sub" id="planSalah"></div>
     <div class="plan" id="plan"></div>
   </section>
 
@@ -187,6 +212,7 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 </main>
 
 <div class="player" id="player" role="dialog" aria-label="Adhkar player"><img class="art2" id="plArt" alt=""><div class="box"><div class="by" id="plTop"></div><h2 id="plTitle"></h2><div class="ar" id="plAr" lang="ar"></div><div class="tr" id="plTr"></div><div class="en" id="plEn"></div><div class="by" id="plBy"></div><div class="btn" id="plBtn"></div><div class="pb"><i id="plBar"></i></div><div class="tm"><span id="plCur">0:00</span><span id="plDur">--:--</span></div><div class="help">OK pause or play · ◀ ▶ previous or next dua · Back close</div></div></div>
+<div class="party" id="salahPop"><div class="box"><div id="spIcon"></div><h2 id="spTitle"></h2><div class="ar" id="spAr" lang="ar"></div><p id="spSub"></p></div></div>
 <div class="party" id="party" aria-live="polite"><div class="box"><div id="pBig"></div><h2 id="pTitle"></h2><p id="pNote"></p><div class="ar" lang="ar">بَارَكَ ٱللَّٰهُ فِيك</div></div></div>
 
 <script>
@@ -212,7 +238,9 @@ const I={
  today:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
  list:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
- clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ check:'<path d="M4 12l5 5L20 6"/>',
+ mosque:'<path d="M12 3c-3 3-6 4-6 8h12c0-4-3-5-6-8zM5 11v10h14V11M3 21h18M10 21v-4a2 2 0 0 1 4 0v4"/>'
 };
 const ico=(n,c='#fff')=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#000"/></svg>';
@@ -333,7 +361,7 @@ let skN=0;
 const badge=t=>{const k=SK[t]||SK.star,id='k'+(skN++);return `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${k[0]}"/><stop offset="1" stop-color="${k[1]}"/></radialGradient></defs><circle cx="24" cy="24" r="22" fill="url(#${id})"/><circle cx="24" cy="24" r="21" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/><g transform="translate(12 12)">${k[2]}</g></svg>`};
 let STICKERS=[];
 function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
-const mine=k=>{const ws=weekStart();return STICKERS.filter(x=>x.kid===k&&new Date(x.at)>=ws)};
+const mine=k=>{const ws=weekStart();return STICKERS.concat(autoStickers()).filter(x=>x.kid===k&&new Date(x.at)>=ws)};
 
 
 // ---- Islamic (Hijri) date: Umm al-Qura calendar, built into the browser ----
@@ -384,25 +412,89 @@ const HADITH=[
  ['','Removing something harmful from the path is a charity.','Muslim 1009']
 ];
 function hadithToday(d){const start=new Date(d.getFullYear(),0,0);const n=Math.floor((d-start)/864e5);return HADITH[n%HADITH.length]}
+
+// ---- salah times for Luton: Muslim World League angles (Fajr 18°, Isha 17°), Hanafi Asr ----
+// Prayer times for one place and date (standard astronomical method, as used by PrayTimes.org).
+// fajrAngle/ishaAngle in degrees below the horizon; asr: 1 = Shafi'i/standard, 2 = Hanafi.
+// High latitudes (UK summer): "angle-based" rule caps Fajr/Isha at a share of the night.
+function prayerTimes(date,lat,lng,{fajrAngle=18,ishaAngle=17,asr=2}={}){
+ const dr=d=>d*Math.PI/180,rd=r=>r*180/Math.PI;
+ const sin=d=>Math.sin(dr(d)),cos=d=>Math.cos(dr(d)),tan=d=>Math.tan(dr(d));
+ const asin=x=>rd(Math.asin(x)),acos=x=>rd(Math.acos(x)),atan2=(y,x)=>rd(Math.atan2(y,x)),acot=x=>rd(Math.atan(1/x));
+ const fix=(a,b)=>{a=a-b*Math.floor(a/b);return a<0?a+b:a};
+ const y=date.getFullYear(),m=date.getMonth()+1,d=date.getDate();
+ const tz=-new Date(y,m-1,d,12).getTimezoneOffset()/60;
+ let Y=y,M=m;if(M<=2){Y-=1;M+=12}
+ const A=Math.floor(Y/100),B=2-A+Math.floor(A/4);
+ const jd=Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(M+1))+d+B-1524.5-lng/(15*24);
+ const sun=t=>{const D=jd+t-2451545.0,g=fix(357.529+0.98560028*D,360),q=fix(280.459+0.98564736*D,360),
+  L=fix(q+1.915*sin(g)+0.020*sin(2*g),360),e=23.439-0.00000036*D,RA=fix(atan2(cos(e)*sin(L),cos(L))/15,24);
+  return {decl:asin(sin(e)*sin(L)),eqt:q/15-RA}};
+ const mid=t=>fix(12-sun(t).eqt,24);
+ const angleTime=(a,t,ccw)=>{const dc=sun(t).decl,n=mid(t),T=acos((-sin(a)-sin(dc)*sin(lat))/(cos(dc)*cos(lat)))/15;return n+(ccw?-T:T)};
+ const asrTime=(f,t)=>{const dc=sun(t).decl;return angleTime(-acot(f+tan(Math.abs(lat-dc))),t)};
+ let t={fajr:5,sunrise:6,dhuhr:12,asr:13,sunset:18,isha:18};
+ for(let k=0;k<2;k++){const p=Object.fromEntries(Object.entries(t).map(([a,b])=>[a,b/24]));
+  t={fajr:angleTime(fajrAngle,p.fajr,true),sunrise:angleTime(0.833,p.sunrise,true),dhuhr:mid(p.dhuhr),
+     asr:asrTime(asr,p.asr),sunset:angleTime(0.833,p.sunset),isha:angleTime(ishaAngle,p.isha)}}
+ for(const k in t)t[k]+=tz-lng/15;
+ const night=fix(t.sunrise-t.sunset,24);
+ const capF=fajrAngle/60*night,capI=ishaAngle/60*night;
+ if(isNaN(t.fajr)||fix(t.sunrise-t.fajr,24)>capF)t.fajr=t.sunrise-capF;
+ if(isNaN(t.isha)||fix(t.isha-t.sunset,24)>capI)t.isha=t.sunset+capI;
+ t.dhuhr+=1/60; // a minute after the sun passes its highest point
+ const toMin=h=>Math.round(fix(h,24)*60);
+ return {fajr:toMin(t.fajr),sunrise:toMin(t.sunrise),dhuhr:toMin(t.dhuhr),asr:toMin(t.asr),maghrib:toMin(t.sunset),isha:toMin(t.isha)};
+}
+
+const PLACE={lat:51.8787,lng:-0.4200};
+const SAL=[['fajr','Fajr','الفجر'],['dhuhr','Dhuhr','الظهر'],['asr','Asr','العصر'],['maghrib','Maghrib','المغرب'],['isha','Isha','العشاء']];
+let salDay='',SALT=null;
+function salahToday(d){const k=d.toDateString();if(k!==salDay){salDay=k;SALT=prayerTimes(d,PLACE.lat,PLACE.lng,{fajrAngle:18,ishaAngle:17,asr:2})}return SALT}
+
+function salahIn(k){const t=salahToday(new Date()),a=B[k][0],b=k+1<B.length?B[k+1][0]:1440,f=k===0?0:a;
+ return SAL.filter(([key])=>t[key]>=f&&t[key]<b).map(([,en])=>en).join(' · ')}
+let chime=null;
+function playChime(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;chime=chime||new C();const t0=chime.currentTime+.05;
+ [[659.3,0],[880,.45],[987.8,.9],[1318.5,1.35]].forEach(([f,dt])=>{const o=chime.createOscillator(),g=chime.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t0+dt);g.gain.linearRampToValueAtTime(.22,t0+dt+.02);g.gain.exponentialRampToValueAtTime(.001,t0+dt+2.2);o.connect(g);g.connect(chime.destination);o.start(t0+dt);o.stop(t0+dt+2.3)})}catch(e){}}
+let announced='';
+function salahCheck(d,m){const t=salahToday(d);for(const [k,en,ar] of SAL){if(m===t[k]){const key=salDay+k;if(announced===key)return;announced=key;
+ $('spIcon').innerHTML=`<div style="width:9vw;height:9vw;margin:auto">${ico('mosque','#ffd56b')}</div>`;$('spTitle').textContent=`Time for ${en}`;$('spAr').textContent=ar;
+ $('spSub').textContent=k==='fajr'?'Wake up, it is time to pray':'Stop and make wudu. Let us pray together';
+ $('salahPop').classList.add('on');playChime();setTimeout(()=>$('salahPop').classList.remove('on'),30000);return}}}
+
+// ---- jobs checklist: ticked on the TV, saved on the TV, resets every day ----
+const JOBS=[['Brush teeth','sun'],['Get dressed','shirt'],['Say Bismillah and eat','plate'],['Tidy my toys','broom'],['Brush teeth at bedtime','crescent'],['Bedtime dua','bed']];
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function jobsState(){try{const j=JSON.parse(localStorage.getItem('jobs-'+dayKey())||'null');if(j)return j}catch(e){}return {Yahya:JOBS.map(()=>false),Leyla:JOBS.map(()=>false)}}
+function saveJobs(j){try{localStorage.setItem('jobs-'+dayKey(),JSON.stringify(j))}catch(e){}}
+function autoStickers(){try{return JSON.parse(localStorage.getItem('autoStickers')||'[]')}catch(e){return []}}
+function toggleJob(kid,i){const j=jobsState();j[kid][i]=!j[kid][i];saveJobs(j);
+ if(j[kid].every(Boolean)){const a=autoStickers(),id='auto-'+dayKey()+'-'+kid;
+  if(!a.some(x=>x.id===id)){const st={id,kid,type:'medal',note:'Finished all my jobs today!',at:new Date().toISOString()};a.push(st);try{localStorage.setItem('autoStickers',JSON.stringify(a.slice(-100)))}catch(e){}
+   seen&&seen.add(id);queue.push(st);celebrate()}}
+ render(true)}
 // ---- artwork ------------------------------------------------------------------
 let artNow=null,artFront='artA';
 function setArt(k){k='pink';if(k===artNow)return;artNow=k;const back=artFront==='artA'?'artB':'artA';$(back).src=`art/${k}.jpg`;$(back).style.opacity=1;$(artFront).style.opacity=0;artFront=back}
 
 // ---- pages ---------------------------------------------------------------------
-const TABS=[['today','Today','today'],['plan','Plan','list'],['week','Week','grid'],['adhkar','Adhkar','crescent']];
+const TABS=[['today','Today','today'],['jobs','Jobs','check'],['plan','Plan','list'],['week','Week','grid'],['adhkar','Adhkar','crescent']];
+const ADT=4,JOBT=1;
 $('tabs').innerHTML=TABS.map(([id,l,ic])=>`<button class="tab" data-t="${id}">${ico(ic,'currentColor')}${l}</button>`).join('');
 const tabEls=[...$('tabs').children];
 let tab=0,zone='content',ci=0; // zone: 'tabs' or 'content'
 function cardsOf(){return [...document.querySelectorAll(`#p-${TABS[tab][0]} .card`)]}
-const cols=()=>tab===3&&adhCh!==null?3:99;
+const cols=()=>tab===ADT&&adhCh!==null?3:tab===JOBT?2:99;
 function paintFocus(){
  tabEls.forEach((t,i)=>{t.classList.toggle('on',i===tab);t.classList.toggle('focus',zone==='tabs'&&i===tab)});
  document.querySelectorAll('.card.focus').forEach(c=>c.classList.remove('focus'));
  const cs=cardsOf();if(zone==='content'&&cs.length){ci=Math.max(0,Math.min(cs.length-1,ci));cs[ci].classList.add('focus')}
- $('hint').textContent=zone==='tabs'?'◀ ▶ change page   ▼ go down   Back home':tab===3&&adhCh!==null?'◀ ▶ ▲ ▼ move   OK play   Back chapters':(cs.length?'◀ ▶ move   OK select   ▲ pages':'▲ pages   Back home');
+ $('hint').textContent=zone==='tabs'?'◀ ▶ change page   ▼ go down   Back home':tab===ADT&&adhCh!==null?'◀ ▶ ▲ ▼ move   OK play   Back chapters':tab===JOBT?'◀ ▶ ▲ ▼ move   OK tick it done   Back home':(cs.length?'◀ ▶ move   OK select   ▲ pages':'▲ pages   Back home');
 }
-function setTab(i){tab=(i+TABS.length)%TABS.length;document.querySelectorAll('.page').forEach((p,k)=>p.classList.toggle('on',k===tab));if(tab===3&&adhCh===null)ci=suggested();else ci=0;render(true)}
-function openChapter(k){adhCh=k;ci=0;if(tab!==3){tab=3;document.querySelectorAll('.page').forEach((p,j)=>p.classList.toggle('on',j===3))}zone='content';render(true)}
+function setTab(i){tab=(i+TABS.length)%TABS.length;document.querySelectorAll('.page').forEach((p,k)=>p.classList.toggle('on',k===tab));if(tab===ADT&&adhCh===null)ci=suggested();else ci=0;render(true)}
+function openChapter(k){adhCh=k;ci=0;if(tab!==ADT){tab=ADT;document.querySelectorAll('.page').forEach((p,j)=>p.classList.toggle('on',j===ADT))}zone='content';render(true)}
 
 let last='';
 function render(force){
@@ -417,17 +509,25 @@ function render(force){
  {const h=hadithToday(d);$('hAr').textContent=h[0];$('hAr').style.display=h[0]?'':'none';$('hEn').textContent=h[1];$('hRef').textContent=h[2]}
  {const h=hijri(d);$('hijriEn').textContent=h?h.en:'';$('hijriAr').textContent=h?h.ar:''}
  $('sIcon').innerHTML=ico(b[3]);$('sTitle').textContent='Now: '+b[1];
- $('sSalah').innerHTML=b[5]?`<span class="salah">${b[5]}</span>`:'';
+ {const sl=salahIn(i);$('sSalah').innerHTML=sl?`<span class="salah">${sl}</span>`:''}
  const end=i<B.length-1?B[i+1][0]:B[0][0]+1440,mm=(i===B.length-1&&m<B[0][0])?m+1440:m,left=Math.max(0,end-mm);
  $('sSub').textContent=`${b[2]} · ${left>=60?Math.floor(left/60)+' hr '+(left%60)+' min':left+' min'} left`;
  $('sBar').style.width=Math.min(100,Math.max(0,(mm-b[0])/(end-b[0])*100))+'%';
  const n=B[(i+1)%B.length],sg=suggested(),a=CH[sg];
- const kid=(k,c)=>{const s=mine(k);return `<button class="card"><div class="top"><span class="nm" style="color:${c}">${k}</span><span class="tag">Stickers this week</span></div><div class="big">${s.length}</div><div class="badges">${s.slice(-6).map(x=>badge(x.type)).join('')||'<span class="k">None yet. Be kind, be brave!</span>'}</div></button>`};
+ const kid=(k,c)=>{const s=mine(k);return `<button class="card"><div class="top"><span class="nm" style="color:${c}">${k}</span><span class="tag">Stickers this week</span></div><div class="big">${s.length}</div><div class="k">Jobs today ${jobsState()[k].filter(Boolean).length} of ${JOBS.length}</div><div class="badges">${s.slice(-6).map(x=>badge(x.type)).join('')||'<span class="k">None yet. Be kind, be brave!</span>'}</div></button>`};
  $('cards').innerHTML=kid('Yahya','var(--yahya)')+kid('Leyla','var(--leyla)')+
-  `<button class="card"><div class="top"><span class="nm">Up next</span>${n[5]?`<span class="salah">${n[5]}</span>`:''}</div><div class="k">Starts</div><div class="big">${fmt(n[0])}</div><div class="ln">${ico(n[3])}${esc(n[1])}</div></button>`+
+  `<button class="card"><div class="top"><span class="nm">Up next</span>${salahIn(B.indexOf(n))?`<span class="salah">${salahIn(B.indexOf(n))}</span>`:''}</div><div class="k">Starts</div><div class="big">${fmt(n[0])}</div><div class="ln">${ico(n[3])}${esc(n[1])}</div></button>`+
   `<button class="card" data-ch="${sg}"><div class="top"><span class="nm" style="color:var(--gold)">${a.t}</span><span class="tag">${a.d.length} duas</span></div><div class="k" lang="ar" style="font-family:Amiri,serif;font-size:1.8vw;color:var(--gold)">${a.ar}</div><div class="k">Press OK to open</div></button>`;
+ // salah
+ {const t=salahToday(d);let nx=SAL.findIndex(([k])=>t[k]>m);
+  $('salahRow').innerHTML=SAL.map(([k,en],j)=>`<span class="sp ${j===nx?'next':t[k]<=m?'past':''}"><b>${en}</b>${fmt(t[k])}</span>`).join('');
+  $('planSalah').textContent='Salah today: '+SAL.map(([k,en])=>`${en} ${fmt(t[k])}`).join(' · ')}
+ // jobs
+ {const js=jobsState();let h='<div class="jh" style="color:var(--yahya)">Yahya</div><div class="jh" style="color:var(--leyla)">Leyla</div>';
+  JOBS.forEach(([lab,ic],i)=>{for(const kid of KIDS){const done=js[kid][i];h+=`<button class="card job ${done?'done':''}" data-job="${kid}|${i}"><span class="tick">${done?ico('check','#1d1503'):''}</span>${ico(ic)}<span class="jl">${lab}</span></button>`}});
+  $('jobs').innerHTML=h}
  // plan
- $('plan').innerHTML=B.map((x,k)=>`<div class="pr ${k===i?'now':k<i&&m>=B[0][0]?'past':''}"><span class="t">${fmt(x[0])}</span><b>${esc(x[1])}</b>${x[5]?`<span class="salah">${x[5]}</span>`:'<span></span>'}</div>`).join('');
+ $('plan').innerHTML=B.map((x,k)=>`<div class="pr ${k===i?'now':k<i&&m>=B[0][0]?'past':''}"><span class="t">${fmt(x[0])}</span><b>${esc(x[1])}</b>${salahIn(k)?`<span class="salah">${salahIn(k)}</span>`:'<span></span>'}</div>`).join('');
  // week (Monday first)
  $('week').innerHTML=[1,2,3,4,5,6,0].map(k=>`<div class="wd ${k===day?'today':''}"><div class="d">${DAYS[k]}</div><div class="th">${WEEK[k][0]}</div><div class="k">Morning</div><div class="v">${WEEK[k][1]}</div><div class="k">Afternoon</div><div class="v">${WEEK[k][2]}</div></div>`).join('');
  // adhkar
@@ -459,7 +559,7 @@ function closePlayer(){audio.pause();playing=null;$('player').classList.remove('
 // ---- remote ------------------------------------------------------------------------
 function home(){zone='content';setTab(0)}
 let idle;const arm=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(!playing&&(tab!==0||zone!=='content'))home()},60000)};
-window.tvBack=()=>{if(playing){closePlayer();render(true);return true}if(tab===3&&adhCh!==null){const k=adhCh;adhCh=null;ci=k;zone='content';render(true);return true}if(tab!==0||zone==='tabs'){home();return true}return false};
+window.tvBack=()=>{if($('salahPop').classList.contains('on')){$('salahPop').classList.remove('on');return true}if(playing){closePlayer();render(true);return true}if(tab===ADT&&adhCh!==null){const k=adhCh;adhCh=null;ci=k;zone='content';render(true);return true}if(tab!==0||zone==='tabs'){home();return true}return false};
 document.addEventListener('keydown',e=>{
  const k=e.key;
  if(playing){
@@ -476,12 +576,12 @@ document.addEventListener('keydown',e=>{
  else if(k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();const d=k==='ArrowRight'?1:-1;
   if(zone==='tabs')setTab(tab+d);else if(cs.length)ci=Math.max(0,Math.min(cs.length-1,ci+d));}
  else if(k==='Enter'||k===' '){e.preventDefault();
-  if(zone==='tabs')zone='content';else{const c=cs[ci];if(!c);else if(c.dataset.dua!==undefined)playDua(adhCh,+c.dataset.dua);else if(c.dataset.ch!==undefined)openChapter(+c.dataset.ch)}}
+  if(zone==='tabs')zone='content';else{const c=cs[ci];if(!c);else if(c.dataset.job){const [kid,i]=c.dataset.job.split('|');toggleJob(kid,+i)}else if(c.dataset.dua!==undefined)playDua(adhCh,+c.dataset.dua);else if(c.dataset.ch!==undefined)openChapter(+c.dataset.ch)}}
  else if(k==='Escape'||k==='Backspace'){e.preventDefault();window.tvBack()}
  paintFocus();arm();
 });
 document.addEventListener('click',e=>{const t=e.target.closest('.tab');if(t){zone='tabs';setTab(tabEls.indexOf(t));return}
- const c=e.target.closest('.card');if(!c)return;if(c.dataset.dua!==undefined)playDua(adhCh,+c.dataset.dua);else if(c.dataset.ch!==undefined)openChapter(+c.dataset.ch)});
+ const c=e.target.closest('.card');if(!c)return;if(c.dataset.job){const [kid,i]=c.dataset.job.split('|');toggleJob(kid,+i);return}if(c.dataset.dua!==undefined)playDua(adhCh,+c.dataset.dua);else if(c.dataset.ch!==undefined)openChapter(+c.dataset.ch)});
 
 // ---- sticker celebration ------------------------------------------------------------
 const ding=new Audio('sounds/sticker.mp3');ding.preload='auto';ding.volume=.9;
@@ -502,7 +602,7 @@ function take(j){
 async function poll(){try{const r=await fetch(FEED+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;let j=await r.json();
  if(j&&j.content)j=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));take(j)}catch(e){}}
 
-render(true);setInterval(()=>render(false),15000);
+render(true);setInterval(()=>{render(false);const d=new Date();salahCheck(d,d.getHours()*60+d.getMinutes())},15000);
 loadText();
 poll();setInterval(poll,90000); // GitHub allows 60 checks an hour without a key
 }
