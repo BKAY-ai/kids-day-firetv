@@ -180,6 +180,13 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 .tw{position:fixed;z-index:9;pointer-events:none;opacity:0;animation:twk 1.4s ease-in-out infinite alternate}
 .tw svg{width:100%;height:100%;display:block}
 @keyframes twk{0%{opacity:0;transform:scale(.3) rotate(0)}100%{opacity:1;transform:scale(1) rotate(25deg)}}
+
+#kahfPop .box{background:rgba(25,0,40,.94);max-width:62vw}
+#kahfPop .kn{font-size:1.5vw;opacity:.85;line-height:1.4}
+#kahfPop .kn span{font-size:1.1vw;opacity:.7}
+#kahfPop .kbtn{display:flex;gap:1.2vw;margin-top:.8vw}
+#kahfPop .kbtn span{padding:.7vw 1.4vw;border-radius:99px;background:rgba(255,255,255,.14);font-size:1.4vw;font-weight:700}
+#kahfPop .kbtn .yes{background:var(--gold);color:#1d1503}
 </style>
 </head>
 <body>
@@ -230,6 +237,7 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 </main>
 
 <div class="player" id="player" role="dialog" aria-label="Adhkar player"><img class="art2" id="plArt" alt=""><div class="box"><div class="by" id="plTop"></div><h2 id="plTitle"></h2><div class="ar" id="plAr" lang="ar"></div><div class="tr" id="plTr"></div><div class="en" id="plEn"></div><div class="by" id="plBy"></div><div class="btn" id="plBtn"></div><div class="pb"><i id="plBar"></i></div><div class="tm"><span id="plCur">0:00</span><span id="plDur">--:--</span></div><div class="help">OK pause or play · ◀ ▶ previous or next dua · Back close</div></div></div>
+<div class="party" id="kahfPop"><div class="box"><div style="width:9vw;height:9vw;margin:auto" id="kpIcon"></div><h2>It's Jumu'ah!</h2><p style="font-size:2.6vw;font-weight:800">Did you read Surah al-Kahf today?</p><div class="ar" lang="ar">سُورَةُ ٱلْكَهْف</div><p class="kn">Whoever reads Surah al-Kahf on Friday, light shines for him until the next Friday.<br><span>Al-Hakim, Al-Bayhaqi</span></p><div class="kbtn"><span class="yes">OK · Yes, we read it</span><span>Back · Remind me later</span></div></div></div>
 <div class="party" id="salahPop"><div class="box"><div id="spIcon"></div><h2 id="spTitle"></h2><div class="ar" id="spAr" lang="ar"></div><p id="spSub"></p><div class="credit">Adhan: Aaqib Azeez · Wikimedia Commons · CC BY-SA 4.0 · Back to stop</div></div></div>
 <div class="party" id="party" aria-live="polite"><div class="box"><div id="pBig"></div><h2 id="pTitle"></h2><p id="pNote"></p><div class="ar" lang="ar">بَارَكَ ٱللَّٰهُ فِيك</div></div></div>
 
@@ -478,6 +486,13 @@ function salahIn(k){const t=salahToday(new Date()),a=B[k][0],b=k+1<B.length?B[k+
 // Adhan: "The Adhan - Muslim Call to Prayer" by Aaqib Azeez (uploaded by Atcovi), Wikimedia Commons, CC BY-SA 4.0. Streamed, so no reinstall.
 const ADHAN_URL='https://upload.wikimedia.org/wikipedia/commons/7/7d/The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3';
 const adhan=new Audio();adhan.preload='none';let popTimer=null;
+// Friday: remind to read Surah al-Kahf (from 10am until Maghrib, every 2 hours until marked done)
+function kahfCheck(d,m){if(d.getDay()!==5||$('kahfPop').classList.contains('on')||$('salahPop').classList.contains('on')||partying||playing)return;
+ const t=salahToday(d),dk='kahf-'+d.toDateString();let st={};try{st=JSON.parse(localStorage.getItem(dk)||'{}')}catch(e){}
+ if(st.done||m<600||m>=t.maghrib||(st.snooze&&Date.now()-st.snooze<2*3600e3))return;
+ $('kpIcon').innerHTML=ico('crescent','#ffd56b');$('kahfPop').classList.add('on');try{ding.currentTime=0;ding.play().catch(()=>{})}catch(e){}}
+function kahfClose(done){const dk='kahf-'+new Date().toDateString();let st={};try{st=JSON.parse(localStorage.getItem(dk)||'{}')}catch(e){}
+ if(done)st.done=1;else st.snooze=Date.now();try{localStorage.setItem(dk,JSON.stringify(st))}catch(e){}$('kahfPop').classList.remove('on');if(done)twinkle(6000)}
 function closeSalahPop(){adhan.pause();clearTimeout(popTimer);$('salahPop').classList.remove('on')}
 adhan.onended=()=>{$('spSub').textContent='After the adhan, say the dua and then pray together';clearTimeout(popTimer);popTimer=setTimeout(closeSalahPop,60000)};
 function playAdhan(){try{if(typeof closePlayer==='function'&&playing)closePlayer();adhan.src=ADHAN_URL;adhan.volume=1;adhan.currentTime=0;
@@ -589,9 +604,10 @@ function closePlayer(){audio.pause();playing=null;$('player').classList.remove('
 // ---- remote ------------------------------------------------------------------------
 function home(){zone='content';setTab(0)}
 let idle;const arm=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(!playing&&(tab!==0||zone!=='content'))home()},60000)};
-window.tvBack=()=>{if($('salahPop').classList.contains('on')){closeSalahPop();return true}if(playing){closePlayer();render(true);return true}if(tab===ADT&&adhCh!==null){const k=adhCh;adhCh=null;ci=k;zone='content';render(true);return true}if(tab!==0||zone==='tabs'){home();return true}return false};
+window.tvBack=()=>{if($('kahfPop').classList.contains('on')){kahfClose(false);return true}if($('salahPop').classList.contains('on')){closeSalahPop();return true}if(playing){closePlayer();render(true);return true}if(tab===ADT&&adhCh!==null){const k=adhCh;adhCh=null;ci=k;zone='content';render(true);return true}if(tab!==0||zone==='tabs'){home();return true}return false};
 document.addEventListener('keydown',e=>{
  const k=e.key;
+ if($('kahfPop').classList.contains('on')){e.preventDefault();if(k==='Enter'||k===' ')kahfClose(true);else if(k==='Escape'||k==='Backspace')kahfClose(false);return}
  if(playing){
   if(k==='Enter'||k===' '||k==='MediaPlayPause'){e.preventDefault();audio.paused?audio.play():audio.pause()}
   else if(k==='ArrowRight'||k==='MediaFastForward'||k==='MediaTrackNext'){e.preventDefault();const c=CH[playing.ch];if(playing.i<c.d.length-1)playDua(playing.ch,playing.i+1)}
@@ -639,7 +655,8 @@ function take(j){
 async function poll(){try{const r=await fetch(FEED+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;let j=await r.json();
  if(j&&j.content)j=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));take(j)}catch(e){}}
 
-render(true);setInterval(()=>{render(false);const d=new Date();salahCheck(d,d.getHours()*60+d.getMinutes())},15000);
+render(true);setInterval(()=>{render(false);const d=new Date();salahCheck(d,d.getHours()*60+d.getMinutes());kahfCheck(d,d.getHours()*60+d.getMinutes())},15000);
+setTimeout(()=>{const d=new Date();kahfCheck(d,d.getHours()*60+d.getMinutes())},4000);
 loadText();
 poll();setInterval(poll,90000); // GitHub allows 60 checks an hour without a key
 }
