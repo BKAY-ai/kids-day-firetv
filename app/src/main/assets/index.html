@@ -246,7 +246,7 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 
 <div class="player" id="player" role="dialog" aria-label="Adhkar player"><img class="art2" id="plArt" alt=""><div class="box"><div class="by" id="plTop"></div><h2 id="plTitle"></h2><div class="ar" id="plAr" lang="ar"></div><div class="tr" id="plTr"></div><div class="en" id="plEn"></div><div class="by" id="plBy"></div><div class="btn" id="plBtn"></div><div class="pb"><i id="plBar"></i></div><div class="tm"><span id="plCur">0:00</span><span id="plDur">--:--</span></div><div class="help">OK pause or play · ◀ ▶ previous or next dua · Back close</div></div></div>
 <div class="party" id="kahfPop"><div class="box"><div style="width:9vw;height:9vw;margin:auto" id="kpIcon"></div><h2>It's Jumu'ah!</h2><p style="font-size:2.6vw;font-weight:800">Did you read Surah al-Kahf today?</p><div class="ar" lang="ar">سُورَةُ ٱلْكَهْف</div><p class="kn">Whoever reads Surah al-Kahf on Friday, light shines for him until the next Friday.<br><span>Al-Hakim, Al-Bayhaqi</span></p><div class="kbtn"><span class="yes">OK · Yes, we read it</span><span>Back · Remind me later</span></div></div></div>
-<div class="party" id="salahPop"><div class="box"><div id="spIcon"></div><h2 id="spTitle"></h2><div class="ar" id="spAr" lang="ar"></div><p id="spSub"></p><div class="credit"><span id="adhBy">Adhan: Sheikh Ali Ahmed Mullah, Masjid al-Haram</span> · Back to stop</div></div></div>
+<div class="party" id="salahPop"><div class="box"><div id="spIcon"></div><h2 id="spTitle"></h2><div class="ar" id="spAr" lang="ar"></div><p id="spSub"></p><div class="credit"><span id="adhBy">Adhan: Masjid al-Haram, Makkah (HD)</span> · Back to stop</div></div></div>
 <div class="party" id="party" aria-live="polite"><div class="box"><div id="pBig"></div><h2 id="pTitle"></h2><p id="pNote"></p><div class="ar" lang="ar">بَارَكَ ٱللَّٰهُ فِيك</div></div></div>
 
 <script>
@@ -492,9 +492,11 @@ function salahToday(d){const k=d.toDateString();if(k!==salDay){salDay=k;SALT=pra
 function salahIn(k){const t=salahToday(new Date()),a=B[k][0],b=k+1<B.length?B[k+1][0]:1440,f=k===0?0:a;
  return SAL.filter(([key])=>t[key]>=f&&t[key]<b).map(([,en])=>en).join(' · ')}
 // Adhan: "The Adhan - Muslim Call to Prayer" by Aaqib Azeez (uploaded by Atcovi), Wikimedia Commons, CC BY-SA 4.0. Streamed, so no reinstall.
-// Adhan by Sheikh Ali Ahmed Mullah, Masjid al-Haram (Internet Archive, uploader marked it public domain).
+// Main adhan: HD broadcast recording from Masjid al-Haram (Jumu'ah first adhan, 6 Sep 2013, Internet Archive), clearer than the live mic recordings.
+// Then Sheikh Ali Ahmed Mullah live recording (Internet Archive, marked public domain).
 // If it can't play: a second Ali Ahmed Mullah recording, then the 2013 Makkah adhan (Seyfula Islam, CC BY 3.0), then Aaqib Azeez (CC BY-SA 4.0), then the chime.
-const ADHANS=[['https://archive.org/download/liveMakkah/21stNightAzanAliAhmedMullah.mp3',0],
+const ADHANS=[['https://archive.org/download/HDMakkahJumuaAdhanAlAwwal6913/HD%20Makkah%20Jumua%20Adhan%20Al-Awwal%206-9-13.mp3',0],
+ ['https://archive.org/download/liveMakkah/21stNightAzanAliAhmedMullah.mp3',0],
  ['https://archive.org/download/AzanElEsha28-5-2009/1.mp3',0],
  ['https://upload.wikimedia.org/wikipedia/commons/a/a7/Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm',6],
  ['https://upload.wikimedia.org/wikipedia/commons/7/7d/The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3',0]];
@@ -511,7 +513,7 @@ adhan.onended=()=>{$('spSub').textContent='After the adhan, say the dua and then
 function playAdhan(n=0){if(n>=ADHANS.length){playChime();return}
  try{if(typeof closePlayer==='function'&&playing)closePlayer();const [u,st]=ADHANS[n];
   adhan.onerror=()=>playAdhan(n+1);adhan.onloadedmetadata=()=>{try{if(st&&adhan.currentTime<st)adhan.currentTime=st}catch(e){}};
-  adhan.src=u;adhan.volume=1;try{$('adhBy').textContent=['Adhan: Sheikh Ali Ahmed Mullah, Masjid al-Haram','Adhan: Sheikh Ali Ahmed Mullah, Masjid al-Haram','Adhan: Masjid al-Haram · Seyfula Islam · CC BY 3.0','Adhan: Aaqib Azeez · CC BY-SA 4.0'][n]}catch(e){}const pr=adhan.play();if(pr&&pr.catch)pr.catch(()=>playAdhan(n+1))}catch(e){playAdhan(n+1)}}
+  adhan.src=u;adhan.volume=1;try{$('adhBy').textContent=['Adhan: Masjid al-Haram, Makkah (HD)','Adhan: Sheikh Ali Ahmed Mullah, Masjid al-Haram','Adhan: Sheikh Ali Ahmed Mullah, Masjid al-Haram','Adhan: Masjid al-Haram · Seyfula Islam · CC BY 3.0','Adhan: Aaqib Azeez · CC BY-SA 4.0'][n]}catch(e){}const pr=adhan.play();if(pr&&pr.catch)pr.catch(()=>playAdhan(n+1))}catch(e){playAdhan(n+1)}}
 let chime=null;
 function playChime(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;chime=chime||new C();const t0=chime.currentTime+.05;
  [[659.3,0],[880,.45],[987.8,.9],[1318.5,1.35]].forEach(([f,dt])=>{const o=chime.createOscillator(),g=chime.createGain();o.type='sine';o.frequency.value=f;
