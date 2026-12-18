@@ -495,11 +495,13 @@ function salahIn(k){const t=salahToday(new Date()),a=B[k][0],b=k+1<B.length?B[k+
 // Main adhan: HD broadcast recording from Masjid al-Haram (Jumu'ah first adhan, 6 Sep 2013, Internet Archive), clearer than the live mic recordings.
 // Then Sheikh Ali Ahmed Mullah live recording (Internet Archive, marked public domain).
 // If it can't play: a second Ali Ahmed Mullah recording, then the 2013 Makkah adhan (Seyfula Islam, CC BY 3.0), then Aaqib Azeez (CC BY-SA 4.0), then the chime.
-const ADHANS=[['https://archive.org/download/HDMakkahJumuaAdhanAlAwwal6913/HD%20Makkah%20Jumua%20Adhan%20Al-Awwal%206-9-13.mp3',0],
- ['https://archive.org/download/liveMakkah/21stNightAzanAliAhmedMullah.mp3',0],
- ['https://archive.org/download/AzanElEsha28-5-2009/1.mp3',0],
- ['https://upload.wikimedia.org/wikipedia/commons/a/a7/Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm',6],
- ['https://upload.wikimedia.org/wikipedia/commons/7/7d/The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3',0]];
+const ADHANS=[['https://archive.org/download/HDMakkahJumuaAdhanAlAwwal6913/HD%20Makkah%20Jumua%20Adhan%20Al-Awwal%206-9-13.mp3',0,'Adhan: Masjid al-Haram, Makkah (HD)'],
+ ['https://archive.org/download/AzanElEsha28-5-2009/1.mp3',0,'Adhan: Sheikh Ali Ahmed Mullah, Masjid al-Haram'],
+ ['https://upload.wikimedia.org/wikipedia/commons/a/a7/Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm',6,'Adhan: Masjid al-Haram · Seyfula Islam · CC BY 3.0'],
+ ['https://upload.wikimedia.org/wikipedia/commons/7/7d/The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3',0,'Adhan: Aaqib Azeez · CC BY-SA 4.0']];
+// Fajr: the Sheikh Ali Ahmed Mullah live recording (it has "as-salatu khayrun min an-nawm"), then the normal list
+const FAJR_ADHANS=[['https://archive.org/download/liveMakkah/21stNightAzanAliAhmedMullah.mp3',0,'Fajr adhan: Sheikh Ali Ahmed Mullah, Masjid al-Haram']].concat(ADHANS);
+let adhList=ADHANS;
 const adhan=new Audio();adhan.preload='none';let popTimer=null;
 // Friday: remind to read Surah al-Kahf (from 10am until Maghrib, every 2 hours until marked done)
 function kahfCheck(d,m){if(d.getDay()!==5||$('kahfPop').classList.contains('on')||$('salahPop').classList.contains('on')||partying||playing)return;
@@ -510,10 +512,10 @@ function kahfClose(done){const dk='kahf-'+new Date().toDateString();let st={};tr
  if(done)st.done=1;else st.snooze=Date.now();try{localStorage.setItem(dk,JSON.stringify(st))}catch(e){}$('kahfPop').classList.remove('on');if(done)twinkle(6000)}
 function closeSalahPop(){adhan.pause();clearTimeout(popTimer);$('salahPop').classList.remove('on')}
 adhan.onended=()=>{$('spSub').textContent='After the adhan, say the dua and then pray together';clearTimeout(popTimer);popTimer=setTimeout(closeSalahPop,60000)};
-function playAdhan(n=0){if(n>=ADHANS.length){playChime();return}
- try{if(typeof closePlayer==='function'&&playing)closePlayer();const [u,st]=ADHANS[n];
+function playAdhan(n=0,fajr){if(n===0)adhList=fajr?FAJR_ADHANS:ADHANS;if(n>=adhList.length){playChime();return}
+ try{if(typeof closePlayer==='function'&&playing)closePlayer();const [u,st,by]=adhList[n];
   adhan.onerror=()=>playAdhan(n+1);adhan.onloadedmetadata=()=>{try{if(st&&adhan.currentTime<st)adhan.currentTime=st}catch(e){}};
-  adhan.src=u;adhan.volume=1;try{$('adhBy').textContent=['Adhan: Masjid al-Haram, Makkah (HD)','Adhan: Sheikh Ali Ahmed Mullah, Masjid al-Haram','Adhan: Sheikh Ali Ahmed Mullah, Masjid al-Haram','Adhan: Masjid al-Haram · Seyfula Islam · CC BY 3.0','Adhan: Aaqib Azeez · CC BY-SA 4.0'][n]}catch(e){}const pr=adhan.play();if(pr&&pr.catch)pr.catch(()=>playAdhan(n+1))}catch(e){playAdhan(n+1)}}
+  adhan.src=u;adhan.volume=1;try{$('adhBy').textContent=by}catch(e){}const pr=adhan.play();if(pr&&pr.catch)pr.catch(()=>playAdhan(n+1))}catch(e){playAdhan(n+1)}}
 let chime=null;
 function playChime(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;chime=chime||new C();const t0=chime.currentTime+.05;
  [[659.3,0],[880,.45],[987.8,.9],[1318.5,1.35]].forEach(([f,dt])=>{const o=chime.createOscillator(),g=chime.createGain();o.type='sine';o.frequency.value=f;
@@ -522,7 +524,7 @@ let announced='';
 function salahCheck(d,m){const t=salahToday(d);for(const [k,en,ar] of SAL){if(m===t[k]){const key=salDay+k;if(announced===key)return;announced=key;
  $('spIcon').innerHTML=`<div style="width:9vw;height:9vw;margin:auto">${ico('mosque','#ffd56b')}</div>`;$('spTitle').textContent=`Time for ${en}`;$('spAr').textContent=ar;
  $('spSub').textContent=k==='fajr'?'Wake up, it is time to pray':'Stop and make wudu. Let us pray together';
- $('salahPop').classList.add('on');playAdhan();clearTimeout(popTimer);popTimer=setTimeout(closeSalahPop,6*60000);return}}}
+ $('salahPop').classList.add('on');playAdhan(0,k==='fajr');clearTimeout(popTimer);popTimer=setTimeout(closeSalahPop,6*60000);return}}}
 
 // ---- jobs checklist: ticked on the TV, saved on the TV, resets every day ----
 const JOBS=[['Brush teeth','sun'],['Get dressed','shirt'],['Say Bismillah and eat','plate'],['Tidy my toys','broom'],['Brush teeth at bedtime','crescent'],['Bedtime dua','bed']];
