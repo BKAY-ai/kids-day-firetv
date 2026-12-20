@@ -195,6 +195,40 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 #party.cheer .stars.big span:nth-child(3){animation-delay:.7s}
 #party.cheer .stars.big span:nth-child(4){animation-delay:.9s}
 #party.cheer .stars.big span:nth-child(5){animation-delay:1.1s}
+
+.lgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4vw;margin-top:3vw}
+.card.lcard{align-items:center;text-align:center;padding:2vw 1.2vw;gap:.5vw}
+.lcard .lic{font-size:6vw;line-height:1.1}
+.lcard .nm{font-size:1.9vw;font-weight:800}
+.lcard .k{font-size:1.5vw;opacity:.85}
+.lcard .lok{font-size:1.2vw;margin-top:.6vw;opacity:.7}
+.lcard.done .lok{color:var(--green);opacity:1;font-weight:800}
+.lshow{display:flex;align-items:center;gap:4vw;margin-top:2.6vw;min-height:20vw}
+.lbig{font:15vw/1 Amiri,serif;color:var(--gold);min-width:16vw;text-align:center}
+.lemo{font-size:12vw;line-height:1;min-width:16vw;text-align:center}
+.lemo.row{font-size:5.4vw;max-width:40vw;letter-spacing:.4vw;line-height:1.25;text-align:left}
+.llines p{font-size:2.5vw;margin:.5vw 0;line-height:1.35}
+.llines .ar,.lq .ar{font-family:Amiri,serif;color:var(--gold);font-size:1.25em}
+.ldua{font:4.6vw/1.5 Amiri,serif;color:var(--gold);max-width:40vw}
+.lshow:has(.ldua){margin-top:1.4vw;min-height:0}
+.lq{font-size:3vw;font-weight:800;margin-top:3vw}
+.lchoices{display:flex;gap:2vw;margin-top:2vw}
+.card.lch{flex:1;align-items:center;justify-content:center;text-align:center;min-height:14vw;gap:.6vw}
+.lch .lce{font-size:6vw;line-height:1}
+.lch .lct{font-size:2.2vw;font-weight:800}
+.lch.arch .lct{font:8vw/1 Amiri,serif;font-weight:400}
+.card.lch.wrong{opacity:.45;animation:shake .4s}
+.card.lch.right{background:var(--green);color:#06220f}
+@keyframes shake{25%{transform:translateX(-1vw)}75%{transform:translateX(1vw)}}
+.lbtns{display:flex;gap:1.4vw;margin-top:2vw}
+.card.lbtn{min-height:0;padding:1.1vw 2.4vw;font-size:2vw;font-weight:800;flex:none}
+.lcount{display:flex;gap:1vw;margin-top:1vw}
+.lcount span{width:4vw;height:4vw}
+.lcount svg{width:100%;height:100%;fill:rgba(255,255,255,.18)}
+.lcount span.on svg{fill:var(--gold)}
+.lmsg{font-size:2.2vw;font-weight:800;margin-top:1.4vw;min-height:3vw}
+.lmsg.good{color:var(--gold)}
+.lmsg.bad{color:#ffd1e6}
 </style>
 </head>
 <body>
@@ -222,6 +256,12 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
     <h1>Jobs for today</h1>
     <div class="sub">Press OK when a job is done. Finish them all to win a medal!</div>
     <div class="jobs" id="jobs"></div>
+  </section>
+
+  <section class="page" id="p-learn">
+    <h1 id="lTitle">Yahya's lessons</h1>
+    <div class="sub" id="lSub"></div>
+    <div id="lBody"></div>
   </section>
 
   <section class="page" id="p-plan">
@@ -526,6 +566,79 @@ function salahCheck(d,m){const t=salahToday(d);for(const [k,en,ar] of SAL){if(m=
  $('spSub').textContent=k==='fajr'?'Wake up, it is time to pray':'Stop and make wudu. Let us pray together';
  $('salahPop').classList.add('on');playAdhan(0,k==='fajr');clearTimeout(popTimer);popTimer=setTimeout(closeSalahPop,6*60000);return}}}
 
+// ---- Learn: Yahya's daily lessons (age 3). 4 lessons a day, answered with the remote. All 4 done = a star. ----
+const LETTERS=[['ا','Alif','أَسَد','Asad','lion','🦁'],['ب','Ba','بَطَّة','Batta','duck','🦆'],['ت','Ta','تُفَّاحَة','Tuffaha','apple','🍎'],['ث','Tha','ثَعْلَب',"Tha'lab",'fox','🦊'],
+ ['ج','Jim','جَمَل','Jamal','camel','🐪'],['ح','Ha','حِصَان','Hisan','horse','🐴'],['خ','Kha','خَرُوف','Kharoof','sheep','🐑'],['د','Dal','دُبّ','Dubb','bear','🐻'],
+ ['ذ','Dhal','ذُرَة','Dhura','corn','🌽'],['ر','Ra','رِسَالَة','Risala','letter','✉️'],['ز','Zay','زَرَافَة','Zarafa','giraffe','🦒'],['س','Sin','سَمَكَة','Samaka','fish','🐟'],
+ ['ش','Shin','شَمْس','Shams','sun','☀️'],['ص','Sad','صَقْر','Saqr','eagle','🦅'],['ض','Dad','ضِفْدَع',"Difda'",'frog','🐸'],['ط','Ta','طَائِرَة',"Ta'ira",'aeroplane','✈️'],
+ ['ظ','Dha','ظَبْي','Dhabi','deer','🦌'],['ع','Ayn','عِنَب','Inab','grapes','🍇'],['غ','Ghayn','غَيْمَة','Ghayma','cloud','☁️'],['ف','Fa','فِيل','Feel','elephant','🐘'],
+ ['ق','Qaf','قَمَر','Qamar','moon','🌙'],['ك','Kaf','كِتَاب','Kitab','book','📖'],['ل','Lam','لَيْمُون','Laymoon','lemon','🍋'],['م','Mim','مَوْز','Mawz','banana','🍌'],
+ ['ن','Nun','نَحْلَة','Nahla','bee','🐝'],['هـ','Ha','هَدِيَّة','Hadiyya','present','🎁'],['و','Waw','وَرْدَة','Warda','rose','🌹'],['ي','Ya','يَد','Yad','hand','✋']];
+const NUMS=[['١','Wahid','one'],['٢','Ithnan','two'],['٣','Thalatha','three'],['٤',"Arba'a",'four'],['٥','Khamsa','five'],
+ ['٦','Sitta','six'],['٧',"Sab'a",'seven'],['٨','Thamaniya','eight'],['٩',"Tis'a",'nine'],['١٠',"'Ashara",'ten']];
+const COUNT_ITEMS=['🍎','⭐','🐑','🌙','🍌','🐟','🌹'];
+// [emoji, title, lines, say-it [arabic, translit, meaning] or null, question, [[choice text, emoji, correct?],...]]
+const TOPICS=[
+ ['🕋','The Kaaba',['The Kaaba is in Makkah.','When we pray, we all face the Kaaba.'],null,'Which one is the Kaaba?',[['Kaaba','🕋',1],['House','🏠',0],['Castle','🏰',0]]],
+ ['☀️','Allah made everything',['Who made the sun, the moon and the trees?','Allah made them all!'],['سُبْحَانَ ٱللَّٰه','SubhanAllah','Allah is perfect'],'Who made the sun?',[['Allah','☝️',1],['A car','🚗',0],['A cat','🐱',0]]],
+ ['🍽️','Bismillah',['Before we eat, we say Bismillah.','It means: in the name of Allah.'],['بِسْمِ ٱللَّٰه','Bismillah','In the name of Allah'],'What do we say before we eat?',[['Bismillah','🍽️',1],['Goodnight','🌙',0],['Bye-bye','👋',0]]],
+ ['😊','Alhamdulillah',['When we finish eating, or when we are happy,','we say Alhamdulillah: thank you, Allah!'],['ٱلْحَمْدُ لِلَّٰه','Alhamdulillah','All praise is for Allah'],'What do we say to thank Allah?',[['Alhamdulillah','😊',1],['Oops','🙊',0],['Hello','📞',0]]],
+ ['🤝','Salam',['When we meet someone, we say','Assalamu alaikum: peace be on you!'],['ٱلسَّلَامُ عَلَيْكُم','Assalamu alaikum','Peace be on you'],'What do we say when we meet someone?',[['Assalamu alaikum','🤝',1],['Go away','🙅',0],['Yum yum','😋',0]]],
+ ['💧','Wudu',['Before we pray, we make wudu.','Hands, mouth, nose, face, arms, head and feet.'],null,'What do we wash first?',[['Hands','🙌',1],['Feet','🦶',0],['Head','👦',0]]],
+ ['💛','Our Prophet ﷺ',['Our Prophet is Muhammad ﷺ.','He was kind and gentle to everyone.'],['صَلَّى ٱللَّٰهُ عَلَيْهِ وَسَلَّم','Sallallahu alayhi wa sallam','Peace and blessings on him'],"What is our Prophet's name?",[['Muhammad ﷺ','💛',1],['Teddy','🧸',0],['Ball','⚽',0]]]];
+const DUAS=[['بِسْمِ ٱللَّٰه','Bismillah','Before eating: in the name of Allah'],
+ ['ٱلْحَمْدُ لِلَّٰه','Alhamdulillah','After eating: all praise is for Allah'],
+ ['بِٱسْمِكَ ٱللَّٰهُمَّ أَمُوتُ وَأَحْيَا','Bismika Allahumma amutu wa ahya','Before sleeping: in Your name, O Allah, I die and I live'],
+ ['رَبِّ زِدْنِي عِلْمًا',"Rabbi zidni 'ilma",'O my Lord, give me more knowledge'],
+ ['بِسْمِ ٱللَّٰهِ تَوَكَّلْتُ عَلَى ٱللَّٰه',"Bismillahi tawakkaltu 'ala Allah",'Leaving home: in the name of Allah, I trust in Allah'],
+ ['ٱللَّٰهُ أَكْبَر','Allahu Akbar','Allah is the Greatest'],
+ ['أَسْتَغْفِرُ ٱللَّٰه','Astaghfirullah','I ask Allah to forgive me']];
+const LSTART=new Date(2026,11,20);
+const dayNo=d=>Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-LSTART)/864e5);
+function seedRand(seed){let x=(seed*9301+49297)%233280;return ()=>{x=(x*9301+49297)%233280;return x/233280}}
+function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function lessonsFor(d){const n=dayNo(d),r=seedRand(n+1000),mod=(a,b)=>((a%b)+b)%b;
+ const L=LETTERS[mod(n,28)],others=shuffle(LETTERS.filter(x=>x!==L),r).slice(0,2);
+ const k=mod(n,10),N=NUMS[k],item=COUNT_ITEMS[mod(n,COUNT_ITEMS.length)],nOthers=shuffle(NUMS.map((x,i)=>i).filter(i=>i!==k),r).slice(0,2);
+ const T=TOPICS[d.getDay()],D=DUAS[mod(n,DUAS.length)];
+ return [
+  {key:'letter',ico:L[5],title:'Letter of the day',sub:L[1],steps:[
+   {t:'show',big:`<div class="lbig ar">${L[0]}</div>`,lines:[`This is <b>${L[1]}</b>.`,`<span class="ar">${L[2]}</span> ${L[3]}: ${L[5]} ${L[4]}`]},
+   {t:'quiz',q:`Which one is ${L[1]}?`,ch:shuffle([[L[0],'',1],[others[0][0],'',0],[others[1][0],'',0]],r),ar:1}]},
+  {key:'islam',ico:T[0],title:'Islam',sub:T[1],steps:[
+   {t:'show',big:`<div class="lemo">${T[0]}</div>`,lines:T[2].concat(T[3]?[`Say it with me: <span class="ar">${T[3][0]}</span> <b>${T[3][1]}</b>`]:[])},
+   {t:'quiz',q:T[4],ch:shuffle(T[5],r)}]},
+  {key:'count',ico:'🔢',title:'Counting',sub:`${N[1]} · ${k+1}`,steps:[
+   {t:'show',big:`<div class="lemo row">${item.repeat(k+1)}</div>`,lines:[`<span class="ar">${N[0]}</span> <b>${N[1]}</b> means ${N[2]}.`,`Let's count ${k+1} together!`]},
+   {t:'quiz',q:`How many? ${item.repeat(k+1)}`,ch:shuffle([[String(k+1),'',1]].concat(nOthers.map(i=>[String(i+1),'',0])),r)}]},
+  {key:'dua',ico:'🤲',title:'Dua of the day',sub:D[1],steps:[
+   {t:'say',ar:D[0],tr:D[1],en:D[2],need:3}]}]}
+let lesson=null,lstep=0,lmsg='',lsaid=0,lwrong=-1,lgot=false,LTODAY=null,LKEY='';
+function learnState(){const k='learn-'+dayKey();try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return {}}}
+function learnDone(key){const k='learn-'+dayKey(),s=learnState();s[key]=1;try{localStorage.setItem(k,JSON.stringify(s))}catch(e){}
+ const all=LTODAY.every(x=>s[x.key]);if(all){const a=autoStickers(),id='auto-learn-'+dayKey()+'-Yahya';
+  if(!a.some(x=>x.id===id)){const st={id,kid:'Yahya',type:'star',note:"Finished today's lessons!",at:new Date().toISOString()};a.push(st);
+   try{localStorage.setItem('autoStickers',JSON.stringify(a.slice(-100)))}catch(e){}seen&&seen.add(id);setTimeout(()=>{queue.push(st);celebrate()},1800)}}}
+function cheerSmall(){twinkle(4000,40);try{ding.currentTime=0;ding.play().catch(()=>{})}catch(e){}}
+function learnAct(a){const [op,v]=a.split(':');
+ if(op==='open'){lesson=+v;lstep=0;lmsg='';lsaid=0;lwrong=-1;lgot=false;ci=0}
+ else if(op==='next'){lstep++;lmsg='';lwrong=-1;lgot=false;ci=0}
+ else if(op==='pick'){const s=LTODAY[lesson].steps[lstep];if(lgot)return;if(s.ch[+v][2]){lgot=true;lmsg='MashaAllah! Well done, Yahya!';cheerSmall();learnDone(LTODAY[lesson].key);ci=0}else{lwrong=+v;lmsg='Not that one. Try again!'}}
+ else if(op==='say'){lsaid++;const s=LTODAY[lesson].steps[lstep];if(lsaid>=s.need&&!lgot){lgot=true;lmsg='MashaAllah! You said it '+s.need+' times!';cheerSmall();learnDone(LTODAY[lesson].key);ci=0}}
+ else if(op==='finish'){const k=lesson;lesson=null;ci=k}
+ render(true)}
+function renderLearn(d){const k=dayKey();if(k!==LKEY){LKEY=k;LTODAY=lessonsFor(d);lesson=null}
+ const st=learnState(),done=LTODAY.filter(x=>st[x.key]).length;
+ if(lesson===null){$('lTitle').textContent="Yahya's lessons";$('lSub').textContent=done===LTODAY.length?'All done today, MashaAllah! ⭐':`Do all ${LTODAY.length} for a star · ${done} of ${LTODAY.length} done`;
+  $('lBody').innerHTML='<div class="lgrid">'+LTODAY.map((x,i)=>`<button class="card lcard ${st[x.key]?'done':''}" data-act="open:${i}"><div class="lic">${x.ico}</div><div class="nm">${x.title}</div><div class="k">${esc(x.sub)}</div><div class="lok">${st[x.key]?'✓ Done':'Press OK to start'}</div></button>`).join('')+'</div>';return}
+ const L=LTODAY[lesson],s=L.steps[lstep];$('lTitle').textContent=L.title;$('lSub').textContent=L.steps.length>1?`Part ${lstep+1} of ${L.steps.length}`:'';
+ let h='';
+ if(s.t==='show')h=`<div class="lshow">${s.big}<div class="llines">${s.lines.map(x=>`<p>${x}</p>`).join('')}</div></div><div class="lbtns"><button class="card lbtn" data-act="next">Next ▶</button></div>`;
+ else if(s.t==='quiz')h=`<div class="lq">${esc(s.q)}</div><div class="lchoices">${s.ch.map((c,j)=>`<button class="card lch ${s.ar?'arch':''} ${lwrong===j?'wrong':''} ${lgot&&c[2]?'right':''}" data-act="pick:${j}">${c[1]?`<span class="lce">${c[1]}</span>`:''}<span class="lct ${s.ar?'ar':''}">${esc(c[0])}</span></button>`).join('')}</div>`+(lgot?`<div class="lbtns"><button class="card lbtn" data-act="finish">Finish ✓</button></div>`:'');
+ else if(s.t==='say')h=`<div class="lshow"><div class="ldua ar">${s.ar}</div><div class="llines"><p><b>${esc(s.tr)}</b></p><p>${esc(s.en)}</p><p>Say it ${s.need} times with Baba.</p></div></div><div class="lcount">${Array.from({length:s.need},(_,i)=>`<span class="${i<lsaid?'on':''}">${STAR}</span>`).join('')}</div><div class="lbtns">`+(lgot?`<button class="card lbtn" data-act="finish">Finish ✓</button>`:`<button class="card lbtn" data-act="say">I said it (${Math.min(lsaid,s.need)} of ${s.need})</button>`)+'</div>';
+ if(lgot&&s.t==='quiz'){const cs=s.ch.length;ci=cs}
+ h+=`<div class="lmsg ${lgot?'good':lwrong>=0?'bad':''}">${esc(lmsg)}</div>`;$('lBody').innerHTML=h}
+
 // ---- jobs checklist: ticked on the TV, saved on the TV, resets every day ----
 const JOBS=[['Brush teeth','sun'],['Get dressed','shirt'],['Say Bismillah and eat','plate'],['Tidy my toys','broom'],['Brush teeth at bedtime','crescent'],['Bedtime dua','bed']];
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -542,8 +655,8 @@ let artNow=null,artFront='artA';
 function setArt(k){k='pink';if(k===artNow)return;artNow=k;const back=artFront==='artA'?'artB':'artA';$(back).src=`art/${k}.jpg`;$(back).style.opacity=1;$(artFront).style.opacity=0;artFront=back}
 
 // ---- pages ---------------------------------------------------------------------
-const TABS=[['today','Today','today'],['jobs','Jobs','check'],['plan','Plan','list'],['week','Week','grid'],['adhkar','Adhkar','crescent']];
-const ADT=4,JOBT=1;
+const TABS=[['today','Today','today'],['jobs','Jobs','check'],['learn','Learn','book'],['plan','Plan','list'],['week','Week','grid'],['adhkar','Adhkar','crescent']];
+const ADT=5,JOBT=1,LRNT=2;
 $('tabs').innerHTML=TABS.map(([id,l,ic])=>`<button class="tab" data-t="${id}">${ico(ic,'currentColor')}${l}</button>`).join('');
 const tabEls=[...$('tabs').children];
 let tab=0,zone='content',ci=0; // zone: 'tabs' or 'content'
@@ -553,7 +666,7 @@ function paintFocus(){
  tabEls.forEach((t,i)=>{t.classList.toggle('on',i===tab);t.classList.toggle('focus',zone==='tabs'&&i===tab)});
  document.querySelectorAll('.card.focus').forEach(c=>c.classList.remove('focus'));
  const cs=cardsOf();if(zone==='content'&&cs.length){ci=Math.max(0,Math.min(cs.length-1,ci));cs[ci].classList.add('focus')}
- $('hint').textContent=zone==='tabs'?'◀ ▶ change page   ▼ go down   Back home':tab===ADT&&adhCh!==null?'◀ ▶ ▲ ▼ move   OK play   Back chapters':tab===JOBT?'◀ ▶ ▲ ▼ move   OK tick it done   Back home':(cs.length?'◀ ▶ move   OK select   ▲ pages':'▲ pages   Back home');
+ $('hint').textContent=zone==='tabs'?'◀ ▶ change page   ▼ go down   Back home':tab===ADT&&adhCh!==null?'◀ ▶ ▲ ▼ move   OK play   Back chapters':tab===JOBT?'◀ ▶ ▲ ▼ move   OK tick it done   Back home':tab===LRNT&&lesson!==null?'◀ ▶ choose   OK pick   Back lessons':(cs.length?'◀ ▶ move   OK select   ▲ pages':'▲ pages   Back home');
 }
 function setTab(i){tab=(i+TABS.length)%TABS.length;document.querySelectorAll('.page').forEach((p,k)=>p.classList.toggle('on',k===tab));if(tab===ADT&&adhCh===null)ci=suggested();else ci=0;render(true)}
 function openChapter(k){adhCh=k;ci=0;if(tab!==ADT){tab=ADT;document.querySelectorAll('.page').forEach((p,j)=>p.classList.toggle('on',j===ADT))}zone='content';render(true)}
@@ -593,6 +706,8 @@ function render(force){
  {const js=jobsState();let h='<div class="jh" style="color:var(--yahya)">Yahya</div><div class="jh" style="color:var(--leyla)">Leyla</div>';
   JOBS.forEach(([lab,ic],i)=>{for(const kid of KIDS){const done=js[kid][i];h+=`<button class="card job ${done?'done':''}" data-job="${kid}|${i}"><span class="tick">${done?ico('check','#1d1503'):''}</span>${ico(ic)}<span class="jl">${lab}</span></button>`}});
   $('jobs').innerHTML=h}
+ // learn
+ renderLearn(d);
  // plan
  $('plan').innerHTML=B.map((x,k)=>`<div class="pr ${k===i?'now':k<i&&m>=B[0][0]?'past':''}"><span class="t">${fmt(x[0])}</span><b>${esc(x[1])}</b>${salahIn(k)?`<span class="salah">${salahIn(k)}</span>`:'<span></span>'}</div>`).join('');
  // week (Monday first)
@@ -626,7 +741,7 @@ function closePlayer(){audio.pause();playing=null;$('player').classList.remove('
 // ---- remote ------------------------------------------------------------------------
 function home(){zone='content';setTab(0)}
 let idle;const arm=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(!playing&&(tab!==0||zone!=='content'))home()},60000)};
-window.tvBack=()=>{if($('kahfPop').classList.contains('on')){kahfClose(false);return true}if($('salahPop').classList.contains('on')){closeSalahPop();return true}if(playing){closePlayer();render(true);return true}if(tab===ADT&&adhCh!==null){const k=adhCh;adhCh=null;ci=k;zone='content';render(true);return true}if(tab!==0||zone==='tabs'){home();return true}return false};
+window.tvBack=()=>{if($('kahfPop').classList.contains('on')){kahfClose(false);return true}if($('salahPop').classList.contains('on')){closeSalahPop();return true}if(playing){closePlayer();render(true);return true}if(tab===LRNT&&lesson!==null){learnAct('finish');zone='content';return true}if(tab===ADT&&adhCh!==null){const k=adhCh;adhCh=null;ci=k;zone='content';render(true);return true}if(tab!==0||zone==='tabs'){home();return true}return false};
 document.addEventListener('keydown',e=>{
  const k=e.key;
  if($('kahfPop').classList.contains('on')){e.preventDefault();if(k==='Enter'||k===' ')kahfClose(true);else if(k==='Escape'||k==='Backspace')kahfClose(false);return}
@@ -644,12 +759,12 @@ document.addEventListener('keydown',e=>{
  else if(k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();const d=k==='ArrowRight'?1:-1;
   if(zone==='tabs')setTab(tab+d);else if(cs.length)ci=Math.max(0,Math.min(cs.length-1,ci+d));}
  else if(k==='Enter'||k===' '){e.preventDefault();
-  if(zone==='tabs')zone='content';else{const c=cs[ci];if(!c);else if(c.dataset.job){const [kid,i]=c.dataset.job.split('|');toggleJob(kid,+i)}else if(c.dataset.dua!==undefined)playDua(adhCh,+c.dataset.dua);else if(c.dataset.ch!==undefined)openChapter(+c.dataset.ch)}}
+  if(zone==='tabs')zone='content';else{const c=cs[ci];if(!c);else if(c.dataset.act!==undefined)learnAct(c.dataset.act);else if(c.dataset.job){const [kid,i]=c.dataset.job.split('|');toggleJob(kid,+i)}else if(c.dataset.dua!==undefined)playDua(adhCh,+c.dataset.dua);else if(c.dataset.ch!==undefined)openChapter(+c.dataset.ch)}}
  else if(k==='Escape'||k==='Backspace'){e.preventDefault();window.tvBack()}
  paintFocus();arm();
 });
 document.addEventListener('click',e=>{const t=e.target.closest('.tab');if(t){zone='tabs';setTab(tabEls.indexOf(t));return}
- const c=e.target.closest('.card');if(!c)return;if(c.dataset.job){const [kid,i]=c.dataset.job.split('|');toggleJob(kid,+i);return}if(c.dataset.dua!==undefined)playDua(adhCh,+c.dataset.dua);else if(c.dataset.ch!==undefined)openChapter(+c.dataset.ch)});
+ const c=e.target.closest('.card');if(!c)return;if(c.dataset.act!==undefined){learnAct(c.dataset.act);return}if(c.dataset.job){const [kid,i]=c.dataset.job.split('|');toggleJob(kid,+i);return}if(c.dataset.dua!==undefined)playDua(adhCh,+c.dataset.dua);else if(c.dataset.ch!==undefined)openChapter(+c.dataset.ch)});
 
 // ---- sticker celebration ------------------------------------------------------------
 const ding=new Audio('sounds/sticker.mp3');ding.preload='auto';ding.volume=.9;
