@@ -579,13 +579,13 @@ const NUMS=[['١','Wahid','one'],['٢','Ithnan','two'],['٣','Thalatha','three']
 const COUNT_ITEMS=['🍎','⭐','🐑','🌙','🍌','🐟','🌹'];
 // [emoji, title, lines, say-it [arabic, translit, meaning] or null, question, [[choice text, emoji, correct?],...]]
 const TOPICS=[
- ['🕋','The Kaaba',['The Kaaba is in Makkah.','When we pray, we all face the Kaaba.'],null,'Which one is the Kaaba?',[['Kaaba','🕋',1],['House','🏠',0],['Castle','🏰',0]]],
- ['☀️','Allah made everything',['Who made the sun, the moon and the trees?','Allah made them all!'],['سُبْحَانَ ٱللَّٰه','SubhanAllah','Allah is perfect'],'Who made the sun?',[['Allah','☝️',1],['A car','🚗',0],['A cat','🐱',0]]],
- ['🍽️','Bismillah',['Before we eat, we say Bismillah.','It means: in the name of Allah.'],['بِسْمِ ٱللَّٰه','Bismillah','In the name of Allah'],'What do we say before we eat?',[['Bismillah','🍽️',1],['Goodnight','🌙',0],['Bye-bye','👋',0]]],
- ['😊','Alhamdulillah',['When we finish eating, or when we are happy,','we say Alhamdulillah: thank you, Allah!'],['ٱلْحَمْدُ لِلَّٰه','Alhamdulillah','All praise is for Allah'],'What do we say to thank Allah?',[['Alhamdulillah','😊',1],['Oops','🙊',0],['Hello','📞',0]]],
- ['🤝','Salam',['When we meet someone, we say','Assalamu alaikum: peace be on you!'],['ٱلسَّلَامُ عَلَيْكُم','Assalamu alaikum','Peace be on you'],'What do we say when we meet someone?',[['Assalamu alaikum','🤝',1],['Go away','🙅',0],['Yum yum','😋',0]]],
- ['💧','Wudu',['Before we pray, we make wudu.','Hands, mouth, nose, face, arms, head and feet.'],null,'What do we wash first?',[['Hands','🙌',1],['Feet','🦶',0],['Head','👦',0]]],
- ['💛','Our Prophet ﷺ',['Our Prophet is Muhammad ﷺ.','He was kind and gentle to everyone.'],['صَلَّى ٱللَّٰهُ عَلَيْهِ وَسَلَّم','Sallallahu alayhi wa sallam','Peace and blessings on him'],"What is our Prophet's name?",[['Muhammad ﷺ','💛',1],['Teddy','🧸',0],['Ball','⚽',0]]]];
+ ['🕋','The Kaaba',['The Kaaba is in Makkah.','When we pray, we all face the Kaaba.'],null,'Which one is the Kaaba?',[['Kaaba','🕋',1],['House','🏠',0],['Castle','🏰',0]],['Where is the Kaaba?',[['Makkah','🕋',1],['London','🎡',0],['The moon','🌙',0]]]],
+ ['☀️','Allah made everything',['Who made the sun, the moon and the trees?','Allah made them all!'],['سُبْحَانَ ٱللَّٰه','SubhanAllah','Allah is perfect'],'Who made the sun?',[['Allah','☝️',1],['A car','🚗',0],['A cat','🐱',0]],['What do we say when we see something beautiful?',[['SubhanAllah','✨',1],['Yuck','🤢',0],['Ouch','🤕',0]]]],
+ ['🍽️','Bismillah',['Before we eat, we say Bismillah.','It means: in the name of Allah.'],['بِسْمِ ٱللَّٰه','Bismillah','In the name of Allah'],'What do we say before we eat?',[['Bismillah','🍽️',1],['Goodnight','🌙',0],['Bye-bye','👋',0]],['When do we say Bismillah?',[['Before we eat','🍽️',1],['When we fall over','🤕',0],['When we are cross','😠',0]]]],
+ ['😊','Alhamdulillah',['When we finish eating, or when we are happy,','we say Alhamdulillah: thank you, Allah!'],['ٱلْحَمْدُ لِلَّٰه','Alhamdulillah','All praise is for Allah'],'What do we say to thank Allah?',[['Alhamdulillah','😊',1],['Oops','🙊',0],['Hello','📞',0]],['What do we say when we sneeze?',[['Alhamdulillah','🤧',1],['Hooray','🎉',0],['Goodnight','🌙',0]]]],
+ ['🤝','Salam',['When we meet someone, we say','Assalamu alaikum: peace be on you!'],['ٱلسَّلَامُ عَلَيْكُم','Assalamu alaikum','Peace be on you'],'What do we say when we meet someone?',[['Assalamu alaikum','🤝',1],['Go away','🙅',0],['Yum yum','😋',0]],['Someone says salam to us. What do we say back?',[['Wa alaikum assalam','😊',1],['Go away','🙅',0],['Hmm','🤔',0]]]],
+ ['💧','Wudu',['Before we pray, we make wudu.','Hands, mouth, nose, face, arms, head and feet.'],null,'What do we wash first?',[['Hands','🙌',1],['Feet','🦶',0],['Head','👦',0]],['What do we use for wudu?',[['Water','💧',1],['Milk','🥛',0],['Juice','🧃',0]]]],
+ ['💛','Our Prophet ﷺ',['Our Prophet is Muhammad ﷺ.','He was kind and gentle to everyone.'],['صَلَّى ٱللَّٰهُ عَلَيْهِ وَسَلَّم','Sallallahu alayhi wa sallam','Peace and blessings on him'],"What is our Prophet's name?",[['Muhammad ﷺ','💛',1],['Teddy','🧸',0],['Ball','⚽',0]],['Our Prophet ﷺ was kind. How should we be?',[['Kind','😊',1],['Grumpy','😠',0],['Mean','👿',0]]]]];
 const DUAS=[['بِسْمِ ٱللَّٰه','Bismillah','Before eating: in the name of Allah'],
  ['ٱلْحَمْدُ لِلَّٰه','Alhamdulillah','After eating: all praise is for Allah'],
  ['بِٱسْمِكَ ٱللَّٰهُمَّ أَمُوتُ وَأَحْيَا','Bismika Allahumma amutu wa ahya','Before sleeping: in Your name, O Allah, I die and I live'],
@@ -598,21 +598,24 @@ const dayNo=d=>Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-LS
 function seedRand(seed){let x=(seed*9301+49297)%233280;return ()=>{x=(x*9301+49297)%233280;return x/233280}}
 function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function lessonsFor(d){const n=dayNo(d),r=seedRand(n+1000),mod=(a,b)=>((a%b)+b)%b;
- const L=LETTERS[mod(n,28)],others=shuffle(LETTERS.filter(x=>x!==L),r).slice(0,2);
- const k=mod(n,10),N=NUMS[k],item=COUNT_ITEMS[mod(n,COUNT_ITEMS.length)],nOthers=shuffle(NUMS.map((x,i)=>i).filter(i=>i!==k),r).slice(0,2);
+ const Ls=[0,1,2].map(i=>LETTERS[mod(n*3+i,28)]);
+ const letterSteps=[];
+ Ls.forEach(L=>{const others=shuffle(LETTERS.filter(x=>x!==L),r).slice(0,2);
+  letterSteps.push({t:'show',big:`<div class="lbig ar">${L[0]}</div>`,lines:[`This is <b>${L[1]}</b>.`,`<span class="ar">${L[2]}</span> ${L[3]}: ${L[5]} ${L[4]}`]});
+  letterSteps.push({t:'quiz',q:`Which one is ${L[1]}?`,ch:shuffle([[L[0],'',1],[others[0][0],'',0],[others[1][0],'',0]],r),ar:1})});
+ const R=Ls[Math.floor(r()*3)];letterSteps.push({t:'quiz',q:`Well done! Now find ${R[1]} again`,ch:shuffle(Ls.map(L=>[L[0],'',L===R?1:0]),r),ar:1});
+ const ks=[0,1,2].map(i=>mod(n*3+i,10)),item=COUNT_ITEMS[mod(n,COUNT_ITEMS.length)],countSteps=[];
+ ks.forEach(k=>{const N=NUMS[k],o=shuffle(NUMS.map((x,i)=>i).filter(i=>i!==k),r).slice(0,2);
+  countSteps.push({t:'show',big:`<div class="lemo row">${item.repeat(k+1)}</div>`,lines:[`<span class="ar">${N[0]}</span> <b>${N[1]}</b> means ${N[2]}.`,`Let's count ${k+1} together!`]});
+  countSteps.push({t:'quiz',q:`How many? ${item.repeat(k+1)}`,ch:shuffle([[String(k+1),'',1]].concat(o.map(i=>[String(i+1),'',0])),r)})});
  const T=TOPICS[d.getDay()],D=DUAS[mod(n,DUAS.length)];
+ const islamSteps=[{t:'show',big:`<div class="lemo">${T[0]}</div>`,lines:T[2].concat(T[3]?[`Say it with me: <span class="ar">${T[3][0]}</span> <b>${T[3][1]}</b>`]:[])},
+  {t:'quiz',q:T[4],ch:shuffle(T[5],r)}].concat(T[6]?[{t:'quiz',q:T[6][0],ch:shuffle(T[6][1],r)}]:[]);
  return [
-  {key:'letter',ico:L[5],title:'Letter of the day',sub:L[1],steps:[
-   {t:'show',big:`<div class="lbig ar">${L[0]}</div>`,lines:[`This is <b>${L[1]}</b>.`,`<span class="ar">${L[2]}</span> ${L[3]}: ${L[5]} ${L[4]}`]},
-   {t:'quiz',q:`Which one is ${L[1]}?`,ch:shuffle([[L[0],'',1],[others[0][0],'',0],[others[1][0],'',0]],r),ar:1}]},
-  {key:'islam',ico:T[0],title:'Islam',sub:T[1],steps:[
-   {t:'show',big:`<div class="lemo">${T[0]}</div>`,lines:T[2].concat(T[3]?[`Say it with me: <span class="ar">${T[3][0]}</span> <b>${T[3][1]}</b>`]:[])},
-   {t:'quiz',q:T[4],ch:shuffle(T[5],r)}]},
-  {key:'count',ico:'🔢',title:'Counting',sub:`${N[1]} · ${k+1}`,steps:[
-   {t:'show',big:`<div class="lemo row">${item.repeat(k+1)}</div>`,lines:[`<span class="ar">${N[0]}</span> <b>${N[1]}</b> means ${N[2]}.`,`Let's count ${k+1} together!`]},
-   {t:'quiz',q:`How many? ${item.repeat(k+1)}`,ch:shuffle([[String(k+1),'',1]].concat(nOthers.map(i=>[String(i+1),'',0])),r)}]},
-  {key:'dua',ico:'🤲',title:'Dua of the day',sub:D[1],steps:[
-   {t:'say',ar:D[0],tr:D[1],en:D[2],need:3}]}]}
+  {key:'letter',ico:Ls[0][5],title:'Letters of the day',sub:Ls.map(L=>L[1]).join(', '),steps:letterSteps},
+  {key:'islam',ico:T[0],title:'Islam',sub:T[1],steps:islamSteps},
+  {key:'count',ico:'🔢',title:'Counting',sub:ks.map(k=>NUMS[k][1]).join(', '),steps:countSteps},
+  {key:'dua',ico:'🤲',title:'Dua of the day',sub:D[1],steps:[{t:'say',ar:D[0],tr:D[1],en:D[2],need:3}]}]}
 let lesson=null,lstep=0,lmsg='',lsaid=0,lwrong=-1,lgot=false,LTODAY=null,LKEY='';
 function learnState(){const k='learn-'+dayKey();try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return {}}}
 function learnDone(key){const k='learn-'+dayKey(),s=learnState();s[key]=1;try{localStorage.setItem(k,JSON.stringify(s))}catch(e){}
@@ -623,7 +626,7 @@ function cheerSmall(){twinkle(4000,40);try{ding.currentTime=0;ding.play().catch(
 function learnAct(a){const [op,v]=a.split(':');
  if(op==='open'){lesson=+v;lstep=0;lmsg='';lsaid=0;lwrong=-1;lgot=false;ci=0}
  else if(op==='next'){lstep++;lmsg='';lwrong=-1;lgot=false;ci=0}
- else if(op==='pick'){const s=LTODAY[lesson].steps[lstep];if(lgot)return;if(s.ch[+v][2]){lgot=true;lmsg='MashaAllah! Well done, Yahya!';cheerSmall();learnDone(LTODAY[lesson].key);ci=0}else{lwrong=+v;lmsg='Not that one. Try again!'}}
+ else if(op==='pick'){const s=LTODAY[lesson].steps[lstep];if(lgot)return;if(s.ch[+v][2]){lgot=true;const last=lstep===LTODAY[lesson].steps.length-1;lmsg=last?'MashaAllah! All done, Yahya!':['MashaAllah!','Well done, Yahya!','Brilliant!','Yes! Good boy!'][lstep%4];cheerSmall();if(last)learnDone(LTODAY[lesson].key);ci=0}else{lwrong=+v;lmsg='Not that one. Try again!'}}
  else if(op==='say'){lsaid++;const s=LTODAY[lesson].steps[lstep];if(lsaid>=s.need&&!lgot){lgot=true;lmsg='MashaAllah! You said it '+s.need+' times!';cheerSmall();learnDone(LTODAY[lesson].key);ci=0}}
  else if(op==='finish'){const k=lesson;lesson=null;ci=k}
  render(true)}
@@ -634,7 +637,7 @@ function renderLearn(d){const k=dayKey();if(k!==LKEY){LKEY=k;LTODAY=lessonsFor(d
  const L=LTODAY[lesson],s=L.steps[lstep];$('lTitle').textContent=L.title;$('lSub').textContent=L.steps.length>1?`Part ${lstep+1} of ${L.steps.length}`:'';
  let h='';
  if(s.t==='show')h=`<div class="lshow">${s.big}<div class="llines">${s.lines.map(x=>`<p>${x}</p>`).join('')}</div></div><div class="lbtns"><button class="card lbtn" data-act="next">Next ▶</button></div>`;
- else if(s.t==='quiz')h=`<div class="lq">${esc(s.q)}</div><div class="lchoices">${s.ch.map((c,j)=>`<button class="card lch ${s.ar?'arch':''} ${lwrong===j?'wrong':''} ${lgot&&c[2]?'right':''}" data-act="pick:${j}">${c[1]?`<span class="lce">${c[1]}</span>`:''}<span class="lct ${s.ar?'ar':''}">${esc(c[0])}</span></button>`).join('')}</div>`+(lgot?`<div class="lbtns"><button class="card lbtn" data-act="finish">Finish ✓</button></div>`:'');
+ else if(s.t==='quiz')h=`<div class="lq">${esc(s.q)}</div><div class="lchoices">${s.ch.map((c,j)=>`<button class="card lch ${s.ar?'arch':''} ${lwrong===j?'wrong':''} ${lgot&&c[2]?'right':''}" data-act="pick:${j}">${c[1]?`<span class="lce">${c[1]}</span>`:''}<span class="lct ${s.ar?'ar':''}">${esc(c[0])}</span></button>`).join('')}</div>`+(lgot?(lstep<L.steps.length-1?`<div class="lbtns"><button class="card lbtn" data-act="next">Next ▶</button></div>`:`<div class="lbtns"><button class="card lbtn" data-act="finish">Finish ✓</button></div>`):'');
  else if(s.t==='say')h=`<div class="lshow"><div class="ldua ar">${s.ar}</div><div class="llines"><p><b>${esc(s.tr)}</b></p><p>${esc(s.en)}</p><p>Say it ${s.need} times with Baba.</p></div></div><div class="lcount">${Array.from({length:s.need},(_,i)=>`<span class="${i<lsaid?'on':''}">${STAR}</span>`).join('')}</div><div class="lbtns">`+(lgot?`<button class="card lbtn" data-act="finish">Finish ✓</button>`:`<button class="card lbtn" data-act="say">I said it (${Math.min(lsaid,s.need)} of ${s.need})</button>`)+'</div>';
  if(lgot&&s.t==='quiz'){const cs=s.ch.length;ci=cs}
  h+=`<div class="lmsg ${lgot?'good':lwrong>=0?'bad':''}">${esc(lmsg)}</div>`;$('lBody').innerHTML=h}
