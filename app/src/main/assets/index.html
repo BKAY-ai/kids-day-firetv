@@ -283,7 +283,7 @@ const PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM1
 // ---- routine ---------------------------------------------------------------
 const WEEK=[['Family & rest','Slow family breakfast','Pick clothes and a book for the week'],['Deen & manners','Prophet story and salam practice','Visit family and greet properly'],['Competence','Pouring, zips and buttons','Bake something together'],['Body & strength','Obstacle course and animal walks','Swimming or gymnastics'],['Money & numbers','Sort coins and play shop','Shop trip: pay by yourself'],["Jumu'ah",'Make a card, tidy for Jumu’ah','Masjid with Dad, then the park'],['Adventure','Woods, farm or a new park','Free play outside']];
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const day=new Date().getDay(),W=WEEK[day];
+let day=new Date().getDay(),W=WEEK[day];
 // [start minute, title, description, icon, artwork, salah]
 const B=[
  [390,'Wake up & Fajr','Pray with Dad. Say "Alhamdulillah"','sun','dawn','Fajr'],
@@ -559,7 +559,10 @@ function setTab(i){tab=(i+TABS.length)%TABS.length;document.querySelectorAll('.p
 function openChapter(k){adhCh=k;ci=0;if(tab!==ADT){tab=ADT;document.querySelectorAll('.page').forEach((p,j)=>p.classList.toggle('on',j===ADT))}zone='content';render(true)}
 
 let last='';
+// the app can run for days without reloading, so move to the new day's theme after midnight
+function newDay(){day=new Date().getDay();W=WEEK[day];for(const r of B){if(r[0]===675){r[1]=W[0];r[2]=W[1]}if(r[0]===900)r[2]=W[2]}}
 function render(force){
+ if(new Date().getDay()!==day){newDay();force=true}
  const d=new Date(),m=d.getHours()*60+d.getMinutes(),i=curIndex(m),b=B[i];
  $('time').textContent=d.toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true}).toUpperCase();
  $('date').textContent=`${DAYS[day]} · ${W[0]}`;
