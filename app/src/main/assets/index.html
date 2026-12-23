@@ -789,6 +789,7 @@ function take(j){
  // remote "show now" for testing pop-ups: {"show":{"id":"t1","what":"kahf"|"adhan"}} in stickers.json, shown once per id, within 30 min
  try{const sh=j&&j.show;if(sh&&sh.id&&!(sh.at&&Date.now()-new Date(sh.at)>30*60000)){const k='shown-'+sh.id;if(!localStorage.getItem(k)){localStorage.setItem(k,'1');
   if(sh.what==='kahf'){$('kpIcon').innerHTML=ico('crescent','#ffd56b');$('kahfPop').classList.add('on');try{ding.currentTime=0;ding.play().catch(()=>{})}catch(e){}}
+  else if(sh.what==='resetLearn'){try{localStorage.removeItem('learn-'+dayKey())}catch(e){}lesson=null;LKEY='';render(true)}
   else if(sh.what==='cheer'){const go=()=>{if(partying){setTimeout(go,3000);return}partying=true;
    $('pBig').innerHTML=`<div class="stars big cheer">${Array.from({length:5},()=>`<span class="on new">${STAR}</span>`).join('')}</div>`;
    $('pTitle').textContent=sh.title||'Well done!';$('pNote').textContent=sh.note||'';$('party').classList.add('on','cheer');twinkle(20000,110);
