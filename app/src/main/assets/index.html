@@ -622,6 +622,8 @@ function learnDone(key){const k='learn-'+dayKey(),s=learnState();s[key]=1;try{lo
  const all=LTODAY.every(x=>s[x.key]);if(all){const a=autoStickers(),id='auto-learn-'+dayKey()+'-Yahya';
   if(!a.some(x=>x.id===id)){const st={id,kid:'Yahya',type:'star',note:"Finished today's lessons!",at:new Date().toISOString()};a.push(st);
    try{localStorage.setItem('autoStickers',JSON.stringify(a.slice(-100)))}catch(e){}seen&&seen.add(id);setTimeout(()=>{queue.push(st);celebrate()},1800)}}}
+// lesson finished: the usual twinkling stars and ding
+function cheerLesson(){twinkle(6000,46);try{ding.currentTime=0;ding.play().catch(()=>{})}catch(e){}}
 // right answer: one soft ping, nothing more
 function cheerSmall(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;chime=chime||new C();if(chime.state==='suspended')chime.resume();
  const t0=chime.currentTime+.02,o=chime.createOscillator(),g=chime.createGain();o.type='sine';o.frequency.value=1318.5;
@@ -629,8 +631,8 @@ function cheerSmall(){try{const C=window.AudioContext||window.webkitAudioContext
 function learnAct(a){const [op,v]=a.split(':');
  if(op==='open'){lesson=+v;lstep=0;lmsg='';lsaid=0;lwrong=-1;lgot=false;ci=0}
  else if(op==='next'){lstep++;lmsg='';lwrong=-1;lgot=false;ci=0}
- else if(op==='pick'){const s=LTODAY[lesson].steps[lstep];if(lgot)return;if(s.ch[+v][2]){lgot=true;const last=lstep===LTODAY[lesson].steps.length-1;lmsg=last?'✓ That\'s right. All done!':'✓ That\'s right';cheerSmall();if(last)learnDone(LTODAY[lesson].key);ci=0}else{lwrong=+v;lmsg='Not that one. Try again!'}}
- else if(op==='say'){lsaid++;const s=LTODAY[lesson].steps[lstep];if(lsaid>=s.need&&!lgot){lgot=true;lmsg='✓ You said it '+s.need+' times';cheerSmall();learnDone(LTODAY[lesson].key);ci=0}}
+ else if(op==='pick'){const s=LTODAY[lesson].steps[lstep];if(lgot)return;if(s.ch[+v][2]){lgot=true;const last=lstep===LTODAY[lesson].steps.length-1;lmsg=last?'✓ That\'s right. Lesson done, MashaAllah!':'✓ That\'s right';if(last)cheerLesson();else cheerSmall();if(last)learnDone(LTODAY[lesson].key);ci=0}else{lwrong=+v;lmsg='Not that one. Try again!'}}
+ else if(op==='say'){lsaid++;const s=LTODAY[lesson].steps[lstep];if(lsaid>=s.need&&!lgot){lgot=true;lmsg='✓ You said it '+s.need+' times. Lesson done, MashaAllah!';cheerLesson();learnDone(LTODAY[lesson].key);ci=0}}
  else if(op==='finish'){const k=lesson;lesson=null;ci=k}
  render(true)}
 function renderLearn(d){const k=dayKey();if(k!==LKEY){LKEY=k;LTODAY=lessonsFor(d);lesson=null}
