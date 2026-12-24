@@ -631,8 +631,8 @@ function cheerSmall(){try{const C=window.AudioContext||window.webkitAudioContext
 function learnAct(a){const [op,v]=a.split(':');
  if(op==='open'){lesson=+v;lstep=0;lmsg='';lsaid=0;lwrong=-1;lgot=false;ci=0}
  else if(op==='next'){lstep++;lmsg='';lwrong=-1;lgot=false;ci=0}
- else if(op==='pick'){const s=LTODAY[lesson].steps[lstep];if(lgot)return;if(s.ch[+v][2]){lgot=true;const last=lstep===LTODAY[lesson].steps.length-1;lmsg=last?'✓ That\'s right. Lesson done, MashaAllah!':'✓ That\'s right';if(last)cheerLesson();else cheerSmall();if(last)learnDone(LTODAY[lesson].key);ci=0}else{lwrong=+v;lmsg='Not that one. Try again!'}}
- else if(op==='say'){lsaid++;const s=LTODAY[lesson].steps[lstep];if(lsaid>=s.need&&!lgot){lgot=true;lmsg='✓ You said it '+s.need+' times. Lesson done, MashaAllah!';cheerLesson();learnDone(LTODAY[lesson].key);ci=0}}
+ else if(op==='pick'){const s=LTODAY[lesson].steps[lstep];if(lgot)return;if(s.ch[+v][2]){lgot=true;const last=lstep===LTODAY[lesson].steps.length-1;lmsg=last?'✓ That\'s right. Lesson done!':'✓ That\'s right';cheerSmall();if(last)learnDone(LTODAY[lesson].key);ci=0}else{lwrong=+v;lmsg='Not that one. Try again!'}}
+ else if(op==='say'){lsaid++;const s=LTODAY[lesson].steps[lstep];if(lsaid>=s.need&&!lgot){lgot=true;lmsg='✓ You said it '+s.need+' times. Lesson done!';cheerSmall();learnDone(LTODAY[lesson].key);ci=0}}
  else if(op==='finish'){const k=lesson;lesson=null;ci=k}
  render(true)}
 function renderLearn(d){const k=dayKey();if(k!==LKEY){LKEY=k;LTODAY=lessonsFor(d);lesson=null}
