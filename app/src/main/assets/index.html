@@ -617,9 +617,11 @@ function lessonsFor(d){const n=dayNo(d),r=seedRand(n+1000),mod=(a,b)=>((a%b)+b)%
   countSteps.push({t:'show',big:`<div class="lemo row">${item.repeat(k+1)}</div>`,lines:[`<span class="ar">${N[0]}</span> <b>${N[1]}</b> means ${N[2]}.`,`Let's count ${k+1} together!`]});
   countSteps.push({t:'quiz',q:`How many? ${item.repeat(k+1)}`,ch:shuffle([[String(k+1),'',1]].concat(o.map(i=>[String(i+1),'',0])),r)})});
  const T=TOPICS[d.getDay()],D=DUAS[mod(n,DUAS.length)];
- // today's dua 3 times, then revise the last two duas: say each once, then "when do we say it?"
+ // today's dua 3 times, then revise 2 random earlier duas: say each once, then "when do we say it?"
  const duaSteps=[{t:'say',ar:D[0],tr:D[1],en:D[2],need:3}];
- [1,2].filter(b=>n-b>=0).forEach(b=>{const i=mod(n-b,DUAS.length),P=DUAS[i];if(P===D)return;
+ // pick 2 random duas from the ones already learnt (same picks all day)
+ const today=mod(n,DUAS.length),learnt=[...new Set(Array.from({length:Math.min(Math.max(n,0),DUAS.length)},(_,b)=>mod(n-1-b,DUAS.length)))].filter(i=>i!==today);
+ shuffle(learnt,r).slice(0,2).forEach(i=>{const P=DUAS[i];
   duaSteps.push({t:'say',label:'Revision: a dua we learnt before',ar:P[0],tr:P[1],en:P[2],need:1});
   const others=shuffle(DUA_WHEN.filter((x,k)=>k!==i),r).slice(0,2);
   duaSteps.push({t:'quiz',q:`When do we say ${P[1]}?`,ch:shuffle([[DUA_WHEN[i][0],DUA_WHEN[i][1],1]].concat(others.map(o=>[o[0],o[1],0])),r)})});
