@@ -229,6 +229,11 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 .lmsg{font-size:2.2vw;font-weight:800;margin-top:1.4vw;min-height:3vw}
 .lmsg.good{color:var(--green);font-size:1.8vw}
 .lmsg.bad{color:#ffd1e6}
+
+#lX{position:fixed;left:50%;top:50%;z-index:8;width:22vw;height:22vw;margin:-11vw 0 0 -11vw;border-radius:50%;background:rgba(40,0,30,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform:scale(.4);pointer-events:none;transition:opacity .2s,transform .2s}
+#lX svg{width:11vw;height:11vw;stroke:#ff5a7a;stroke-width:3.2;stroke-linecap:round;fill:none}
+#lX b{font-size:2.2vw;margin-top:.4vw}
+#lX.on{opacity:1;transform:scale(1);transition:opacity .12s,transform .25s cubic-bezier(.2,1.6,.4,1)}
 </style>
 </head>
 <body>
@@ -285,6 +290,7 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 </main>
 
 <div class="player" id="player" role="dialog" aria-label="Adhkar player"><img class="art2" id="plArt" alt=""><div class="box"><div class="by" id="plTop"></div><h2 id="plTitle"></h2><div class="ar" id="plAr" lang="ar"></div><div class="tr" id="plTr"></div><div class="en" id="plEn"></div><div class="by" id="plBy"></div><div class="btn" id="plBtn"></div><div class="pb"><i id="plBar"></i></div><div class="tm"><span id="plCur">0:00</span><span id="plDur">--:--</span></div><div class="help">OK pause or play · ◀ ▶ previous or next dua · Back close</div></div></div>
+<div id="lX"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><b>Try again</b></div>
 <div class="party" id="kahfPop"><div class="box"><div style="width:9vw;height:9vw;margin:auto" id="kpIcon"></div><h2>It's Jumu'ah!</h2><p style="font-size:2.6vw;font-weight:800">Did you read Surah al-Kahf today?</p><div class="ar" lang="ar">سُورَةُ ٱلْكَهْف</div><p class="kn">Whoever reads Surah al-Kahf on Friday, light shines for him until the next Friday.<br><span>Al-Hakim, Al-Bayhaqi</span></p><div class="kbtn"><span class="yes">OK · Yes, we read it</span><span>Back · Remind me later</span></div></div></div>
 <div class="party" id="salahPop"><div class="box"><div id="spIcon"></div><h2 id="spTitle"></h2><div class="ar" id="spAr" lang="ar"></div><p id="spSub"></p><div class="credit"><span id="adhBy">Adhan: Masjid al-Haram, Makkah (HD)</span> · Back to stop</div></div></div>
 <div class="party" id="party" aria-live="polite"><div class="box"><div id="pBig"></div><h2 id="pTitle"></h2><p id="pNote"></p><div class="ar" lang="ar">بَارَكَ ٱللَّٰهُ فِيك</div></div></div>
@@ -624,6 +630,12 @@ function learnDone(key){const k='learn-'+dayKey(),s=learnState();s[key]=1;try{lo
    try{localStorage.setItem('autoStickers',JSON.stringify(a.slice(-100)))}catch(e){}seen&&seen.add(id);setTimeout(()=>{queue.push(st);celebrate()},1800)}}}
 // lesson finished: the usual twinkling stars and ding
 function cheerLesson(){twinkle(6000,46);try{ding.currentTime=0;ding.play().catch(()=>{})}catch(e){}}
+// wrong answer: a soft "uh-oh" (two low notes) and a big X that pops up for a moment
+let xTimer=null;
+function wrongPop(){try{const C=window.AudioContext||window.webkitAudioContext;if(C){chime=chime||new C();if(chime.state==='suspended')chime.resume();const t0=chime.currentTime+.02;
+  [[392,0],[294,.18]].forEach(([f,dt])=>{const o=chime.createOscillator(),g=chime.createGain();o.type='triangle';o.frequency.value=f;
+   g.gain.setValueAtTime(0,t0+dt);g.gain.linearRampToValueAtTime(.2,t0+dt+.02);g.gain.exponentialRampToValueAtTime(.001,t0+dt+.35);o.connect(g);g.connect(chime.destination);o.start(t0+dt);o.stop(t0+dt+.4)})}}catch(e){}
+ const x=$('lX');x.classList.remove('on');void x.offsetWidth;x.classList.add('on');clearTimeout(xTimer);xTimer=setTimeout(()=>x.classList.remove('on'),1300)}
 // right answer: one soft ping, nothing more
 function cheerSmall(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;chime=chime||new C();if(chime.state==='suspended')chime.resume();
  const t0=chime.currentTime+.02,o=chime.createOscillator(),g=chime.createGain();o.type='sine';o.frequency.value=1318.5;
@@ -631,7 +643,7 @@ function cheerSmall(){try{const C=window.AudioContext||window.webkitAudioContext
 function learnAct(a){const [op,v]=a.split(':');
  if(op==='open'){lesson=+v;lstep=0;lmsg='';lsaid=0;lwrong=-1;lgot=false;ci=0}
  else if(op==='next'){lstep++;lmsg='';lwrong=-1;lgot=false;ci=0}
- else if(op==='pick'){const s=LTODAY[lesson].steps[lstep];if(lgot)return;if(s.ch[+v][2]){lgot=true;const last=lstep===LTODAY[lesson].steps.length-1;lmsg=last?'✓ That\'s right. Lesson done!':'✓ That\'s right';cheerSmall();if(last)learnDone(LTODAY[lesson].key);ci=0}else{lwrong=+v;lmsg='Not that one. Try again!'}}
+ else if(op==='pick'){const s=LTODAY[lesson].steps[lstep];if(lgot)return;if(s.ch[+v][2]){lgot=true;const last=lstep===LTODAY[lesson].steps.length-1;lmsg=last?'✓ That\'s right. Lesson done!':'✓ That\'s right';cheerSmall();if(last)learnDone(LTODAY[lesson].key);ci=0}else{lwrong=+v;lmsg='Not that one. Try again!';wrongPop()}}
  else if(op==='say'){lsaid++;const s=LTODAY[lesson].steps[lstep];if(lsaid>=s.need&&!lgot){lgot=true;lmsg='✓ You said it '+s.need+' times. Lesson done!';cheerSmall();learnDone(LTODAY[lesson].key);ci=0}}
  else if(op==='finish'){const k=lesson;lesson=null;ci=k}
  render(true)}
