@@ -234,6 +234,7 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 #lX svg{width:11vw;height:11vw;stroke:#ff5a7a;stroke-width:3.2;stroke-linecap:round;fill:none}
 #lX b{font-size:2.2vw;margin-top:.4vw}
 #lX.on{opacity:1;transform:scale(1);transition:opacity .12s,transform .25s cubic-bezier(.2,1.6,.4,1)}
+.lrev{display:inline-block;margin-top:1.2vw;padding:.3vw 1vw;border-radius:99px;background:rgba(255,213,107,.18);color:var(--gold);font-size:1.4vw;font-weight:800}
 </style>
 </head>
 <body>
@@ -599,6 +600,7 @@ const DUAS=[['بِسْمِ ٱللَّٰه','Bismillah','Before eating: in the na
  ['بِسْمِ ٱللَّٰهِ تَوَكَّلْتُ عَلَى ٱللَّٰه',"Bismillahi tawakkaltu 'ala Allah",'Leaving home: in the name of Allah, I trust in Allah'],
  ['ٱللَّٰهُ أَكْبَر','Allahu Akbar','Allah is the Greatest'],
  ['أَسْتَغْفِرُ ٱللَّٰه','Astaghfirullah','I ask Allah to forgive me']];
+const DUA_WHEN=[['Before we eat','🍽️'],['After we eat','😋'],['Before we sleep','😴'],['When we learn','📖'],['When we leave home','🚪'],['When we start salah','🕌'],['When we say sorry to Allah','🙏']];
 const LSTART=new Date(2026,11,20);
 const dayNo=d=>Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-LSTART)/864e5);
 function seedRand(seed){let x=(seed*9301+49297)%233280;return ()=>{x=(x*9301+49297)%233280;return x/233280}}
@@ -615,13 +617,19 @@ function lessonsFor(d){const n=dayNo(d),r=seedRand(n+1000),mod=(a,b)=>((a%b)+b)%
   countSteps.push({t:'show',big:`<div class="lemo row">${item.repeat(k+1)}</div>`,lines:[`<span class="ar">${N[0]}</span> <b>${N[1]}</b> means ${N[2]}.`,`Let's count ${k+1} together!`]});
   countSteps.push({t:'quiz',q:`How many? ${item.repeat(k+1)}`,ch:shuffle([[String(k+1),'',1]].concat(o.map(i=>[String(i+1),'',0])),r)})});
  const T=TOPICS[d.getDay()],D=DUAS[mod(n,DUAS.length)];
+ // today's dua 3 times, then revise the last two duas: say each once, then "when do we say it?"
+ const duaSteps=[{t:'say',ar:D[0],tr:D[1],en:D[2],need:3}];
+ [1,2].filter(b=>n-b>=0).forEach(b=>{const i=mod(n-b,DUAS.length),P=DUAS[i];if(P===D)return;
+  duaSteps.push({t:'say',label:'Revision: a dua we learnt before',ar:P[0],tr:P[1],en:P[2],need:1});
+  const others=shuffle(DUA_WHEN.filter((x,k)=>k!==i),r).slice(0,2);
+  duaSteps.push({t:'quiz',q:`When do we say ${P[1]}?`,ch:shuffle([[DUA_WHEN[i][0],DUA_WHEN[i][1],1]].concat(others.map(o=>[o[0],o[1],0])),r)})});
  const islamSteps=[{t:'show',big:`<div class="lemo">${T[0]}</div>`,lines:T[2].concat(T[3]?[`Say it with me: <span class="ar">${T[3][0]}</span> <b>${T[3][1]}</b>`]:[])},
   {t:'quiz',q:T[4],ch:shuffle(T[5],r)}].concat(T[6]?[{t:'quiz',q:T[6][0],ch:shuffle(T[6][1],r)}]:[]);
  return [
   {key:'letter',ico:Ls[0][5],title:'Letters of the day',sub:Ls.map(L=>L[1]).join(', '),steps:letterSteps},
   {key:'islam',ico:T[0],title:'Islam',sub:T[1],steps:islamSteps},
   {key:'count',ico:'🔢',title:'Counting',sub:ks.map(k=>NUMS[k][1]).join(', '),steps:countSteps},
-  {key:'dua',ico:'🤲',title:'Dua of the day',sub:D[1],steps:[{t:'say',ar:D[0],tr:D[1],en:D[2],need:3}]}]}
+  {key:'dua',ico:'🤲',title:'Dua of the day',sub:D[1],steps:duaSteps}]}
 let lesson=null,lstep=0,lmsg='',lsaid=0,lwrong=-1,lgot=false,LTODAY=null,LKEY='';
 function learnState(){const k='learn-'+dayKey();try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return {}}}
 function learnDone(key){const k='learn-'+dayKey(),s=learnState();s[key]=1;try{localStorage.setItem(k,JSON.stringify(s))}catch(e){}
@@ -643,9 +651,9 @@ function cheerSmall(){try{const C=window.AudioContext||window.webkitAudioContext
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.004);g.gain.exponentialRampToValueAtTime(.0008,t0+len);o.connect(g);g.connect(out);o.start(t0);o.stop(t0+len+.05)})}catch(e){}}
 function learnAct(a){const [op,v]=a.split(':');
  if(op==='open'){lesson=+v;lstep=0;lmsg='';lsaid=0;lwrong=-1;lgot=false;ci=0}
- else if(op==='next'){lstep++;lmsg='';lwrong=-1;lgot=false;ci=0}
+ else if(op==='next'){lstep++;lsaid=0;lmsg='';lwrong=-1;lgot=false;ci=0}
  else if(op==='pick'){const s=LTODAY[lesson].steps[lstep];if(lgot)return;if(s.ch[+v][2]){lgot=true;const last=lstep===LTODAY[lesson].steps.length-1;lmsg=last?'✓ That\'s right. Lesson done!':'✓ That\'s right';cheerSmall();if(last)learnDone(LTODAY[lesson].key);ci=0}else{lwrong=+v;lmsg='Not that one. Try again!';wrongPop()}}
- else if(op==='say'){lsaid++;const s=LTODAY[lesson].steps[lstep];if(lsaid>=s.need&&!lgot){lgot=true;lmsg='✓ You said it '+s.need+' times. Lesson done!';cheerSmall();learnDone(LTODAY[lesson].key);ci=0}}
+ else if(op==='say'){lsaid++;const s=LTODAY[lesson].steps[lstep];if(lsaid>=s.need&&!lgot){lgot=true;const last=lstep===LTODAY[lesson].steps.length-1;lmsg='✓ You said it'+(s.need>1?' '+s.need+' times':'')+(last?'. Lesson done!':'');cheerSmall();if(last)learnDone(LTODAY[lesson].key);ci=0}}
  else if(op==='finish'){const k=lesson;lesson=null;ci=k}
  render(true)}
 function renderLearn(d){const k=dayKey();if(k!==LKEY){LKEY=k;LTODAY=lessonsFor(d);lesson=null}
@@ -656,7 +664,7 @@ function renderLearn(d){const k=dayKey();if(k!==LKEY){LKEY=k;LTODAY=lessonsFor(d
  let h='';
  if(s.t==='show')h=`<div class="lshow">${s.big}<div class="llines">${s.lines.map(x=>`<p>${x}</p>`).join('')}</div></div><div class="lbtns"><button class="card lbtn" data-act="next">Next ▶</button></div>`;
  else if(s.t==='quiz')h=`<div class="lq">${esc(s.q)}</div><div class="lchoices">${s.ch.map((c,j)=>`<button class="card lch ${s.ar?'arch':''} ${lwrong===j?'wrong':''} ${lgot&&c[2]?'right':''}" data-act="pick:${j}">${c[1]?`<span class="lce">${c[1]}</span>`:''}<span class="lct ${s.ar?'ar':''}">${esc(c[0])}</span></button>`).join('')}</div>`+(lgot?(lstep<L.steps.length-1?`<div class="lbtns"><button class="card lbtn" data-act="next">Next ▶</button></div>`:`<div class="lbtns"><button class="card lbtn" data-act="finish">Finish ✓</button></div>`):'');
- else if(s.t==='say')h=`<div class="lshow"><div class="ldua ar">${s.ar}</div><div class="llines"><p><b>${esc(s.tr)}</b></p><p>${esc(s.en)}</p><p>Say it ${s.need} times with Baba.</p></div></div><div class="lcount">${Array.from({length:s.need},(_,i)=>`<span class="${i<lsaid?'on':''}">${STAR}</span>`).join('')}</div><div class="lbtns">`+(lgot?`<button class="card lbtn" data-act="finish">Finish ✓</button>`:`<button class="card lbtn" data-act="say">I said it (${Math.min(lsaid,s.need)} of ${s.need})</button>`)+'</div>';
+ else if(s.t==='say')h=`${s.label?`<div class="lrev">${esc(s.label)}</div>`:''}<div class="lshow"><div class="ldua ar">${s.ar}</div><div class="llines"><p><b>${esc(s.tr)}</b></p><p>${esc(s.en)}</p><p>${s.need>1?`Say it ${s.need} times with Baba.`:'Say it once with Baba.'}</p></div></div><div class="lcount">${Array.from({length:s.need},(_,i)=>`<span class="${i<lsaid?'on':''}">${STAR}</span>`).join('')}</div><div class="lbtns">`+(lgot?(lstep<L.steps.length-1?`<button class="card lbtn" data-act="next">Next ▶</button>`:`<button class="card lbtn" data-act="finish">Finish ✓</button>`):`<button class="card lbtn" data-act="say">I said it (${Math.min(lsaid,s.need)} of ${s.need})</button>`)+'</div>';
  if(lgot&&s.t==='quiz'){const cs=s.ch.length;ci=cs}
  h+=`<div class="lmsg ${lgot?'good':lwrong>=0?'bad':''}">${esc(lmsg)}</div>`;$('lBody').innerHTML=h}
 
