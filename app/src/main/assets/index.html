@@ -235,6 +235,31 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 #lX b{font-size:2.2vw;margin-top:.4vw}
 #lX.on{opacity:1;transform:scale(1);transition:opacity .12s,transform .25s cubic-bezier(.2,1.6,.4,1)}
 .lrev{display:inline-block;margin-top:1.2vw;padding:.3vw 1vw;border-radius:99px;background:rgba(255,213,107,.18);color:var(--gold);font-size:1.4vw;font-weight:800}
+
+.balloons{display:flex;gap:4vw;justify-content:center;align-items:center;margin-top:1.6vw;height:22vw}
+.card.balloon{width:12vw;height:15vw;min-height:0;flex:none;padding:0;border:none;border-radius:50% 50% 47% 47%/55% 55% 45% 45%;align-items:center;justify-content:center;position:relative;overflow:visible;animation:bob 2.4s ease-in-out infinite alternate}
+.card.balloon:nth-child(2){animation-delay:-.7s}.card.balloon:nth-child(3){animation-delay:-1.4s}.card.balloon:nth-child(4){animation-delay:-2s}
+.card.balloon::after{content:"";position:absolute;top:100%;left:50%;width:.2vw;height:3.4vw;background:rgba(255,255,255,.55)}
+.balloon.b0{background:radial-gradient(circle at 35% 28%,#ffc2d9,#ff4f8b 70%)}
+.balloon.b1{background:radial-gradient(circle at 35% 28%,#c9ebff,#3a8fe0 70%)}
+.balloon.b2{background:radial-gradient(circle at 35% 28%,#fff3b8,#f5b81c 70%)}
+.balloon.b3{background:radial-gradient(circle at 35% 28%,#c8f7d4,#33b860 70%)}
+.balloon .bl{font-size:5.4vw;font-weight:800;color:#fff;text-shadow:0 .2vw .6vw rgba(0,0,0,.35)}
+.balloon .bl.ar{font:7.4vw/1 Amiri,serif}
+.card.balloon.focus{box-shadow:0 0 0 .45vw #fff,0 0 2.4vw rgba(255,255,255,.6)}
+.card.balloon.wrong{opacity:.4}
+.card.balloon.popped{animation:burst .55s forwards}
+@keyframes bob{from{transform:translateY(-.9vw)}to{transform:translateY(.9vw)}}
+@keyframes burst{0%{transform:scale(1)}45%{transform:scale(1.4);opacity:.9}100%{transform:scale(.1);opacity:0}}
+.mgrid{display:grid;grid-template-columns:repeat(3,13vw);gap:1.4vw;margin-top:1.6vw}
+.card.mcard{height:10.5vw;min-height:0;align-items:center;justify-content:center;padding:0}
+.mcard .mback svg{width:4vw;height:4vw;fill:rgba(255,213,107,.55)}
+.mcard.up{background:rgba(255,255,255,.92);color:#2a0a24}
+.mcard .ar{font:6vw/1 Amiri,serif}
+.mcard .memo{font-size:5.4vw}
+.card.mcard.matched{background:var(--green);color:#06220f}
+.lemo.wig{animation:bob 1s ease-in-out infinite alternate}
+.lwig{font-size:3.6vw!important;font-weight:800;color:var(--gold)}
 </style>
 </head>
 <body>
@@ -601,38 +626,44 @@ const DUAS=[['بِسْمِ ٱللَّٰه','Bismillah','Before eating: in the na
  ['ٱللَّٰهُ أَكْبَر','Allahu Akbar','Allah is the Greatest'],
  ['أَسْتَغْفِرُ ٱللَّٰه','Astaghfirullah','I ask Allah to forgive me']];
 const DUA_WHEN=[['Before we eat','🍽️'],['After we eat','😋'],['Before we sleep','😴'],['When we learn','📖'],['When we leave home','🚪'],['When we start salah','🕌'],['When we say sorry to Allah','🙏']];
+const WIGGLES=[['🦘','Jump 3 times!'],['👃','Touch your nose!'],['🌀','Spin around once!'],['👏','Clap 5 times!'],['🦶','Touch your toes!'],['🐰','Hop like a bunny!'],['🙆','Stretch up tall!'],['🐦','Flap like a bird!']];
 const LSTART=new Date(2026,11,20);
 const dayNo=d=>Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-LSTART)/864e5);
 function seedRand(seed){let x=(seed*9301+49297)%233280;return ()=>{x=(x*9301+49297)%233280;return x/233280}}
 function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function lessonsFor(d){const n=dayNo(d),r=seedRand(n+1000),mod=(a,b)=>((a%b)+b)%b;
  const Ls=[0,1,2].map(i=>LETTERS[mod(n*3+i,28)]);
+ const wig=shuffle(WIGGLES,r);let wi=0;const wiggle=()=>{const w=wig[wi++%wig.length];return {t:'move',emo:w[0],text:w[1]}};
+ // letters: show each letter, answer by popping a balloon or picking a card, a wiggle break, then a matching game
  const letterSteps=[];
- Ls.forEach(L=>{const others=shuffle(LETTERS.filter(x=>x!==L),r).slice(0,2);
-  letterSteps.push({t:'show',big:`<div class="lbig ar">${L[0]}</div>`,lines:[`This is <b>${L[1]}</b>.`,`<span class="ar">${L[2]}</span> ${L[3]}: ${L[5]} ${L[4]}`]});
-  letterSteps.push({t:'quiz',q:`Which one is ${L[1]}?`,ch:shuffle([[L[0],'',1],[others[0][0],'',0],[others[1][0],'',0]],r),ar:1})});
- const R=Ls[Math.floor(r()*3)];letterSteps.push({t:'quiz',q:`Well done! Now find ${R[1]} again`,ch:shuffle(Ls.map(L=>[L[0],'',L===R?1:0]),r),ar:1});
+ Ls.forEach((L,li)=>{letterSteps.push({t:'show',big:`<div class="lbig ar">${L[0]}</div>`,lines:[`This is <b>${L[1]}</b>.`,`<span class="ar">${L[2]}</span> ${L[3]}: ${L[5]} ${L[4]}`]});
+  if(li===1){const o=shuffle(LETTERS.filter(x=>x!==L),r).slice(0,2);letterSteps.push({t:'quiz',q:`Which one is ${L[1]}?`,ch:shuffle([[L[0],'',1]].concat(o.map(x=>[x[0],'',0])),r),ar:1});letterSteps.push(wiggle())}
+  else{const o=shuffle(LETTERS.filter(x=>x!==L),r).slice(0,3);letterSteps.push({t:'pop',q:`Pop the balloon with ${L[1]}!`,ch:shuffle([[L[0],'',1]].concat(o.map(x=>[x[0],'',0])),r),ar:1})}});
+ letterSteps.push({t:'match',q:'Find the pairs! Match each letter to its picture',cards:shuffle(Ls.flatMap((L,i)=>[{p:i,face:`<span class="ar">${L[0]}</span>`},{p:i,face:`<span class="memo">${L[5]}</span>`}]),r)});
+ // counting: show + question, show + balloon pop, wiggle break, show + question
  const ks=[0,1,2].map(i=>mod(n*3+i,10)),item=COUNT_ITEMS[mod(n,COUNT_ITEMS.length)],countSteps=[];
- ks.forEach(k=>{const N=NUMS[k],o=shuffle(NUMS.map((x,i)=>i).filter(i=>i!==k),r).slice(0,2);
+ ks.forEach((k,ki)=>{const N=NUMS[k];
   countSteps.push({t:'show',big:`<div class="lemo row">${item.repeat(k+1)}</div>`,lines:[`<span class="ar">${N[0]}</span> <b>${N[1]}</b> means ${N[2]}.`,`Let's count ${k+1} together!`]});
-  countSteps.push({t:'quiz',q:`How many? ${item.repeat(k+1)}`,ch:shuffle([[String(k+1),'',1]].concat(o.map(i=>[String(i+1),'',0])),r)})});
+  if(ki===1){const o=shuffle(NUMS.map((x,i)=>i).filter(i=>i!==k),r).slice(0,3);countSteps.push({t:'pop',q:`Pop the balloon with ${k+1}!  ${item.repeat(k+1)}`,ch:shuffle([[String(k+1),'',1]].concat(o.map(i=>[String(i+1),'',0])),r)});countSteps.push(wiggle())}
+  else{const o=shuffle(NUMS.map((x,i)=>i).filter(i=>i!==k),r).slice(0,2);countSteps.push({t:'quiz',q:`How many? ${item.repeat(k+1)}`,ch:shuffle([[String(k+1),'',1]].concat(o.map(i=>[String(i+1),'',0])),r)})}});
  const T=TOPICS[d.getDay()],D=DUAS[mod(n,DUAS.length)];
  // today's dua 3 times, then revise 2 random earlier duas: say each once, then "when do we say it?"
  const duaSteps=[{t:'say',ar:D[0],tr:D[1],en:D[2],need:3}];
  // pick 2 random duas from the ones already learnt (same picks all day)
  const today=mod(n,DUAS.length),learnt=[...new Set(Array.from({length:Math.min(Math.max(n,0),DUAS.length)},(_,b)=>mod(n-1-b,DUAS.length)))].filter(i=>i!==today);
+ if(learnt.length)duaSteps.push(wiggle());
  shuffle(learnt,r).slice(0,2).forEach(i=>{const P=DUAS[i];
   duaSteps.push({t:'say',label:'Revision: a dua we learnt before',ar:P[0],tr:P[1],en:P[2],need:1});
   const others=shuffle(DUA_WHEN.filter((x,k)=>k!==i),r).slice(0,2);
   duaSteps.push({t:'quiz',q:`When do we say ${P[1]}?`,ch:shuffle([[DUA_WHEN[i][0],DUA_WHEN[i][1],1]].concat(others.map(o=>[o[0],o[1],0])),r)})});
  const islamSteps=[{t:'show',big:`<div class="lemo">${T[0]}</div>`,lines:T[2].concat(T[3]?[`Say it with me: <span class="ar">${T[3][0]}</span> <b>${T[3][1]}</b>`]:[])},
-  {t:'quiz',q:T[4],ch:shuffle(T[5],r)}].concat(T[6]?[{t:'quiz',q:T[6][0],ch:shuffle(T[6][1],r)}]:[]);
+  {t:'quiz',q:T[4],ch:shuffle(T[5],r)}].concat(T[6]?[wiggle(),{t:'quiz',q:T[6][0],ch:shuffle(T[6][1],r)}]:[]);
  return [
   {key:'letter',ico:Ls[0][5],title:'Letters of the day',sub:Ls.map(L=>L[1]).join(', '),steps:letterSteps},
   {key:'islam',ico:T[0],title:'Islam',sub:T[1],steps:islamSteps},
   {key:'count',ico:'🔢',title:'Counting',sub:ks.map(k=>NUMS[k][1]).join(', '),steps:countSteps},
   {key:'dua',ico:'🤲',title:'Dua of the day',sub:D[1],steps:duaSteps}]}
-let lesson=null,lstep=0,lmsg='',lsaid=0,lwrong=-1,lgot=false,LTODAY=null,LKEY='';
+let lesson=null,lstep=0,lmsg='',lsaid=0,lwrong=-1,lgot=false,LTODAY=null,LKEY='',mOpen=[],mDone=[],mLock=false;
 function learnState(){const k='learn-'+dayKey();try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return {}}}
 function learnDone(key){const k='learn-'+dayKey(),s=learnState();s[key]=1;try{localStorage.setItem(k,JSON.stringify(s))}catch(e){}
  const all=LTODAY.every(x=>s[x.key]);if(all){const a=autoStickers(),id='auto-learn-'+dayKey()+'-Yahya';
@@ -652,10 +683,14 @@ function cheerSmall(){try{const C=window.AudioContext||window.webkitAudioContext
  [[1568,.55,1.8],[4328,.32,1.2],[6900,.16,.8],[8470,.1,.5]].forEach(([f,v,len])=>{const o=chime.createOscillator(),g=chime.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.004);g.gain.exponentialRampToValueAtTime(.0008,t0+len);o.connect(g);g.connect(out);o.start(t0);o.stop(t0+len+.05)})}catch(e){}}
 function learnAct(a){const [op,v]=a.split(':');
- if(op==='open'){lesson=+v;lstep=0;lmsg='';lsaid=0;lwrong=-1;lgot=false;ci=0}
- else if(op==='next'){lstep++;lsaid=0;lmsg='';lwrong=-1;lgot=false;ci=0}
+ if(op==='open'){lesson=+v;lstep=0;lmsg='';lsaid=0;lwrong=-1;lgot=false;mOpen=[];mDone=[];mLock=false;ci=0}
+ else if(op==='next'){lstep++;lsaid=0;mOpen=[];mDone=[];mLock=false;lmsg='';lwrong=-1;lgot=false;ci=0}
  else if(op==='pick'){const s=LTODAY[lesson].steps[lstep];if(lgot)return;if(s.ch[+v][2]){lgot=true;const last=lstep===LTODAY[lesson].steps.length-1;lmsg=last?'✓ That\'s right. Lesson done!':'✓ That\'s right';cheerSmall();if(last)learnDone(LTODAY[lesson].key);ci=0}else{lwrong=+v;lmsg='Not that one. Try again!';wrongPop()}}
  else if(op==='say'){lsaid++;const s=LTODAY[lesson].steps[lstep];if(lsaid>=s.need&&!lgot){lgot=true;const last=lstep===LTODAY[lesson].steps.length-1;lmsg='✓ You said it'+(s.need>1?' '+s.need+' times':'')+(last?'. Lesson done!':'');cheerSmall();if(last)learnDone(LTODAY[lesson].key);ci=0}}
+ else if(op==='flip'){const s=LTODAY[lesson].steps[lstep],j=+v;if(lgot||mLock||mOpen.includes(j)||mDone.includes(s.cards[j].p))return;mOpen.push(j);
+  if(mOpen.length===2){const [a,b]=mOpen;if(s.cards[a].p===s.cards[b].p){mDone.push(s.cards[a].p);mOpen=[];cheerSmall();
+    if(mDone.length*2===s.cards.length){lgot=true;const last=lstep===LTODAY[lesson].steps.length-1;lmsg='✓ You found all the pairs!'+(last?' Lesson done!':'');if(last)learnDone(LTODAY[lesson].key);ci=s.cards.length}}
+   else{mLock=true;render(true);setTimeout(()=>{mOpen=[];mLock=false;render(true)},1100);return}}}
  else if(op==='finish'){const k=lesson;lesson=null;ci=k}
  render(true)}
 function renderLearn(d){const k=dayKey();if(k!==LKEY){LKEY=k;LTODAY=lessonsFor(d);lesson=null}
@@ -667,7 +702,11 @@ function renderLearn(d){const k=dayKey();if(k!==LKEY){LKEY=k;LTODAY=lessonsFor(d
  if(s.t==='show')h=`<div class="lshow">${s.big}<div class="llines">${s.lines.map(x=>`<p>${x}</p>`).join('')}</div></div><div class="lbtns"><button class="card lbtn" data-act="next">Next ▶</button></div>`;
  else if(s.t==='quiz')h=`<div class="lq">${esc(s.q)}</div><div class="lchoices">${s.ch.map((c,j)=>`<button class="card lch ${s.ar?'arch':''} ${lwrong===j?'wrong':''} ${lgot&&c[2]?'right':''}" data-act="pick:${j}">${c[1]?`<span class="lce">${c[1]}</span>`:''}<span class="lct ${s.ar?'ar':''}">${esc(c[0])}</span></button>`).join('')}</div>`+(lgot?(lstep<L.steps.length-1?`<div class="lbtns"><button class="card lbtn" data-act="next">Next ▶</button></div>`:`<div class="lbtns"><button class="card lbtn" data-act="finish">Finish ✓</button></div>`):'');
  else if(s.t==='say')h=`${s.label?`<div class="lrev">${esc(s.label)}</div>`:''}<div class="lshow"><div class="ldua ar">${s.ar}</div><div class="llines"><p><b>${esc(s.tr)}</b></p><p>${esc(s.en)}</p><p>${s.need>1?`Say it ${s.need} times with Baba.`:'Say it once with Baba.'}</p></div></div><div class="lcount">${Array.from({length:s.need},(_,i)=>`<span class="${i<lsaid?'on':''}">${STAR}</span>`).join('')}</div><div class="lbtns">`+(lgot?(lstep<L.steps.length-1?`<button class="card lbtn" data-act="next">Next ▶</button>`:`<button class="card lbtn" data-act="finish">Finish ✓</button>`):`<button class="card lbtn" data-act="say">I said it (${Math.min(lsaid,s.need)} of ${s.need})</button>`)+'</div>';
- if(lgot&&s.t==='quiz'){const cs=s.ch.length;ci=cs}
+ const nextBtn=()=>lstep<L.steps.length-1?`<div class="lbtns"><button class="card lbtn" data-act="next">Next ▶</button></div>`:`<div class="lbtns"><button class="card lbtn" data-act="finish">Finish ✓</button></div>`;
+ if(s.t==='pop')h=`<div class="lq">${esc(s.q)}</div><div class="balloons">${s.ch.map((c,j)=>`<button class="card balloon b${j%4} ${lwrong===j?'wrong':''} ${lgot&&c[2]?'popped':''}" data-act="pick:${j}"><span class="bl ${s.ar?'ar':''}">${esc(c[0])}</span></button>`).join('')}</div>`+(lgot?nextBtn():'');
+ else if(s.t==='match')h=`<div class="lq">${esc(s.q)}</div><div class="mgrid">${s.cards.map((c,j)=>{const up=mOpen.includes(j)||mDone.includes(c.p);return `<button class="card mcard ${up?'up':''} ${mDone.includes(c.p)?'matched':''}" data-act="flip:${j}">${up?c.face:`<span class="mback">${STAR}</span>`}</button>`}).join('')}</div>`+(lgot?nextBtn():'');
+ else if(s.t==='move')h=`<div class="lshow"><div class="lemo wig">${s.emo}</div><div class="llines"><p class="lwig">${esc(s.text)}</p><p>Wiggle break! Press OK when you've done it.</p></div></div>`+nextBtn().replace('Next ▶','Done ▶');
+ if(lgot&&(s.t==='quiz'||s.t==='pop')){ci=s.ch.length}
  h+=`<div class="lmsg ${lgot?'good':lwrong>=0?'bad':''}">${esc(lmsg)}</div>`;$('lBody').innerHTML=h}
 
 // ---- jobs checklist: ticked on the TV, saved on the TV, resets every day ----
@@ -692,7 +731,7 @@ $('tabs').innerHTML=TABS.map(([id,l,ic])=>`<button class="tab" data-t="${id}">${
 const tabEls=[...$('tabs').children];
 let tab=0,zone='content',ci=0; // zone: 'tabs' or 'content'
 function cardsOf(){return [...document.querySelectorAll(`#p-${TABS[tab][0]} .card`)]}
-const cols=()=>tab===ADT&&adhCh!==null?3:tab===JOBT?2:99;
+const cols=()=>tab===ADT&&adhCh!==null?3:tab===JOBT?2:(tab===LRNT&&lesson!==null&&LTODAY&&LTODAY[lesson].steps[lstep].t==='match')?3:99;
 function paintFocus(){
  tabEls.forEach((t,i)=>{t.classList.toggle('on',i===tab);t.classList.toggle('focus',zone==='tabs'&&i===tab)});
  document.querySelectorAll('.card.focus').forEach(c=>c.classList.remove('focus'));
