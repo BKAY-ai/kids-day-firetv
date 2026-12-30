@@ -248,7 +248,13 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 .balloon .bl.ar{font:7.4vw/1 Amiri,serif}
 .card.balloon.focus{box-shadow:0 0 0 .45vw #fff,0 0 2.4vw rgba(255,255,255,.6)}
 .card.balloon.wrong{opacity:.4}
-.card.balloon.popped{animation:burst .55s forwards}
+.card.balloon.popped{animation:none;background:transparent!important;box-shadow:none!important}
+.card.balloon.popped::after,.card.balloon.popped .bl{display:none}
+.balloon .boom{position:absolute;left:50%;top:50%;font-size:4.4vw;font-weight:900;color:var(--gold);text-shadow:0 .3vw 1vw rgba(0,0,0,.4);transform:translate(-50%,-50%) scale(0);animation:boom .7s cubic-bezier(.2,1.6,.4,1) forwards}
+.balloon .frag{position:absolute;left:50%;top:50%;width:1.6vw;height:1.6vw;margin:-.8vw 0 0 -.8vw;border-radius:30%;background:#fff;animation:frag .8s ease-out forwards}
+.balloon.b0 .frag{background:#ff4f8b}.balloon.b1 .frag{background:#3a8fe0}.balloon.b2 .frag{background:#f5b81c}.balloon.b3 .frag{background:#33b860}
+@keyframes boom{0%{transform:translate(-50%,-50%) scale(0)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes frag{0%{transform:rotate(var(--a)) translateY(0) scale(1);opacity:1}100%{transform:rotate(var(--a)) translateY(-11vw) scale(.4);opacity:0}}
 @keyframes bob{from{transform:translateY(-.9vw)}to{transform:translateY(.9vw)}}
 @keyframes burst{0%{transform:scale(1)}45%{transform:scale(1.4);opacity:.9}100%{transform:scale(.1);opacity:0}}
 .mgrid{display:grid;grid-template-columns:repeat(3,13vw);gap:1.4vw;margin-top:1.6vw}
@@ -682,10 +688,13 @@ function cheerSmall(){try{const C=window.AudioContext||window.webkitAudioContext
  const t0=chime.currentTime+.02,out=chime.createGain();out.gain.value=.9;out.connect(chime.destination);
  [[1568,.55,1.8],[4328,.32,1.2],[6900,.16,.8],[8470,.1,.5]].forEach(([f,v,len])=>{const o=chime.createOscillator(),g=chime.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.004);g.gain.exponentialRampToValueAtTime(.0008,t0+len);o.connect(g);g.connect(out);o.start(t0);o.stop(t0+len+.05)})}catch(e){}}
+function popSound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;chime=chime||new C();if(chime.state==='suspended')chime.resume();
+ const len=Math.floor(chime.sampleRate*.12),buf=chime.createBuffer(1,len,chime.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+ const src=chime.createBufferSource(),f=chime.createBiquadFilter(),g=chime.createGain();src.buffer=buf;f.type='bandpass';f.frequency.value=1400;f.Q.value=.7;g.gain.value=1.4;src.connect(f);f.connect(g);g.connect(chime.destination);src.start()}catch(e){}}
 function learnAct(a){const [op,v]=a.split(':');
  if(op==='open'){lesson=+v;lstep=0;lmsg='';lsaid=0;lwrong=-1;lgot=false;mOpen=[];mDone=[];mLock=false;ci=0}
  else if(op==='next'){lstep++;lsaid=0;mOpen=[];mDone=[];mLock=false;lmsg='';lwrong=-1;lgot=false;ci=0}
- else if(op==='pick'){const s=LTODAY[lesson].steps[lstep];if(lgot)return;if(s.ch[+v][2]){lgot=true;const last=lstep===LTODAY[lesson].steps.length-1;lmsg=last?'✓ That\'s right. Lesson done!':'✓ That\'s right';cheerSmall();if(last)learnDone(LTODAY[lesson].key);ci=0}else{lwrong=+v;lmsg='Not that one. Try again!';wrongPop()}}
+ else if(op==='pick'){const s=LTODAY[lesson].steps[lstep];if(lgot)return;if(s.ch[+v][2]){lgot=true;if(s.t==='pop'){popSound();setTimeout(cheerSmall,180)}const last=lstep===LTODAY[lesson].steps.length-1;lmsg=last?'✓ That\'s right. Lesson done!':'✓ That\'s right';if(s.t!=='pop')cheerSmall();if(last)learnDone(LTODAY[lesson].key);ci=0}else{lwrong=+v;lmsg='Not that one. Try again!';wrongPop()}}
  else if(op==='say'){lsaid++;const s=LTODAY[lesson].steps[lstep];if(lsaid>=s.need&&!lgot){lgot=true;const last=lstep===LTODAY[lesson].steps.length-1;lmsg='✓ You said it'+(s.need>1?' '+s.need+' times':'')+(last?'. Lesson done!':'');cheerSmall();if(last)learnDone(LTODAY[lesson].key);ci=0}}
  else if(op==='flip'){const s=LTODAY[lesson].steps[lstep],j=+v;if(lgot||mLock||mOpen.includes(j)||mDone.includes(s.cards[j].p))return;mOpen.push(j);
   if(mOpen.length===2){const [a,b]=mOpen;if(s.cards[a].p===s.cards[b].p){mDone.push(s.cards[a].p);mOpen=[];cheerSmall();
@@ -703,7 +712,7 @@ function renderLearn(d){const k=dayKey();if(k!==LKEY){LKEY=k;LTODAY=lessonsFor(d
  else if(s.t==='quiz')h=`<div class="lq">${esc(s.q)}</div><div class="lchoices">${s.ch.map((c,j)=>`<button class="card lch ${s.ar?'arch':''} ${lwrong===j?'wrong':''} ${lgot&&c[2]?'right':''}" data-act="pick:${j}">${c[1]?`<span class="lce">${c[1]}</span>`:''}<span class="lct ${s.ar?'ar':''}">${esc(c[0])}</span></button>`).join('')}</div>`+(lgot?(lstep<L.steps.length-1?`<div class="lbtns"><button class="card lbtn" data-act="next">Next ▶</button></div>`:`<div class="lbtns"><button class="card lbtn" data-act="finish">Finish ✓</button></div>`):'');
  else if(s.t==='say')h=`${s.label?`<div class="lrev">${esc(s.label)}</div>`:''}<div class="lshow"><div class="ldua ar">${s.ar}</div><div class="llines"><p><b>${esc(s.tr)}</b></p><p>${esc(s.en)}</p><p>${s.need>1?`Say it ${s.need} times with Baba.`:'Say it once with Baba.'}</p></div></div><div class="lcount">${Array.from({length:s.need},(_,i)=>`<span class="${i<lsaid?'on':''}">${STAR}</span>`).join('')}</div><div class="lbtns">`+(lgot?(lstep<L.steps.length-1?`<button class="card lbtn" data-act="next">Next ▶</button>`:`<button class="card lbtn" data-act="finish">Finish ✓</button>`):`<button class="card lbtn" data-act="say">I said it (${Math.min(lsaid,s.need)} of ${s.need})</button>`)+'</div>';
  const nextBtn=()=>lstep<L.steps.length-1?`<div class="lbtns"><button class="card lbtn" data-act="next">Next ▶</button></div>`:`<div class="lbtns"><button class="card lbtn" data-act="finish">Finish ✓</button></div>`;
- if(s.t==='pop')h=`<div class="lq">${esc(s.q)}</div><div class="balloons">${s.ch.map((c,j)=>`<button class="card balloon b${j%4} ${lwrong===j?'wrong':''} ${lgot&&c[2]?'popped':''}" data-act="pick:${j}"><span class="bl ${s.ar?'ar':''}">${esc(c[0])}</span></button>`).join('')}</div>`+(lgot?nextBtn():'');
+ if(s.t==='pop')h=`<div class="lq">${esc(s.q)}</div><div class="balloons">${s.ch.map((c,j)=>`<button class="card balloon b${j%4} ${lwrong===j?'wrong':''} ${lgot&&c[2]?'popped':''}" data-act="pick:${j}"><span class="bl ${s.ar?'ar':''}">${esc(c[0])}</span>${lgot&&c[2]?'<span class="boom">POP!</span>'+Array.from({length:10},(_,k)=>`<i class="frag" style="--a:${k*36}deg"></i>`).join(''):''}</button>`).join('')}</div>`+(lgot?nextBtn():'');
  else if(s.t==='match')h=`<div class="lq">${esc(s.q)}</div><div class="mgrid">${s.cards.map((c,j)=>{const up=mOpen.includes(j)||mDone.includes(c.p);return `<button class="card mcard ${up?'up':''} ${mDone.includes(c.p)?'matched':''}" data-act="flip:${j}">${up?c.face:`<span class="mback">${STAR}</span>`}</button>`}).join('')}</div>`+(lgot?nextBtn():'');
  else if(s.t==='move')h=`<div class="lshow"><div class="lemo wig">${s.emo}</div><div class="llines"><p class="lwig">${esc(s.text)}</p><p>Wiggle break! Press OK when you've done it.</p></div></div>`+nextBtn().replace('Next ▶','Done ▶');
  if(lgot&&(s.t==='quiz'||s.t==='pop')){ci=s.ch.length}
