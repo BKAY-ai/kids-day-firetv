@@ -266,6 +266,8 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 .card.mcard.matched{background:var(--green);color:#06220f}
 .lemo.wig{animation:bob 1s ease-in-out infinite alternate}
 .lwig{font-size:3.6vw!important;font-weight:800;color:var(--gold)}
+.lq .lqbig{display:inline-block;margin-left:2vw;vertical-align:middle;font:7vw/1 Amiri,serif;color:var(--gold)}
+.lq:has(.lqbig){margin-top:1.4vw}
 </style>
 </head>
 <body>
@@ -645,7 +647,9 @@ function lessonsFor(d){const n=dayNo(d),r=seedRand(n+1000),mod=(a,b)=>((a%b)+b)%
  Ls.forEach((L,li)=>{letterSteps.push({t:'show',big:`<div class="lbig ar">${L[0]}</div>`,lines:[`This is <b>${L[1]}</b>.`,`<span class="ar">${L[2]}</span> ${L[3]}: ${L[5]} ${L[4]}`]});
   if(li===1){const o=shuffle(LETTERS.filter(x=>x!==L),r).slice(0,2);letterSteps.push({t:'quiz',q:`Which one is ${L[1]}?`,ch:shuffle([[L[0],'',1]].concat(o.map(x=>[x[0],'',0])),r),ar:1});letterSteps.push(wiggle())}
   else{const o=shuffle(LETTERS.filter(x=>x!==L),r).slice(0,3);letterSteps.push({t:'pop',q:`Pop the balloon with ${L[1]}!`,ch:shuffle([[L[0],'',1]].concat(o.map(x=>[x[0],'',0])),r),ar:1})}});
- letterSteps.push({t:'match',q:'Find the pairs! Match each letter to its picture',cards:shuffle(Ls.flatMap((L,i)=>[{p:i,face:`<span class="ar">${L[0]}</span>`},{p:i,face:`<span class="memo">${L[5]}</span>`}]),r)});
+ // finish: show a letter, pick its picture (no memory needed)
+ {const R=Ls[Math.floor(r()*3)],o=shuffle(LETTERS.filter(x=>x!==R),r).slice(0,2);
+  letterSteps.push({t:'quiz',q:'Which picture goes with this letter?',big:`<span class="ar">${R[0]}</span>`,ch:shuffle([[R[4],R[5],1]].concat(o.map(x=>[x[4],x[5],0])),r)})}
  // counting: show + question, show + balloon pop, wiggle break, show + question
  const ks=[0,1,2].map(i=>mod(n*3+i,10)),item=COUNT_ITEMS[mod(n,COUNT_ITEMS.length)],countSteps=[];
  ks.forEach((k,ki)=>{const N=NUMS[k];
@@ -709,7 +713,7 @@ function renderLearn(d){const k=dayKey();if(k!==LKEY){LKEY=k;LTODAY=lessonsFor(d
  const L=LTODAY[lesson],s=L.steps[lstep];$('lTitle').textContent=L.title;$('lSub').textContent=L.steps.length>1?`Part ${lstep+1} of ${L.steps.length}`:'';
  let h='';
  if(s.t==='show')h=`<div class="lshow">${s.big}<div class="llines">${s.lines.map(x=>`<p>${x}</p>`).join('')}</div></div><div class="lbtns"><button class="card lbtn" data-act="next">Next ▶</button></div>`;
- else if(s.t==='quiz')h=`<div class="lq">${esc(s.q)}</div><div class="lchoices">${s.ch.map((c,j)=>`<button class="card lch ${s.ar?'arch':''} ${lwrong===j?'wrong':''} ${lgot&&c[2]?'right':''}" data-act="pick:${j}">${c[1]?`<span class="lce">${c[1]}</span>`:''}<span class="lct ${s.ar?'ar':''}">${esc(c[0])}</span></button>`).join('')}</div>`+(lgot?(lstep<L.steps.length-1?`<div class="lbtns"><button class="card lbtn" data-act="next">Next ▶</button></div>`:`<div class="lbtns"><button class="card lbtn" data-act="finish">Finish ✓</button></div>`):'');
+ else if(s.t==='quiz')h=`<div class="lq">${esc(s.q)}${s.big?`<span class="lqbig">${s.big}</span>`:''}</div><div class="lchoices">${s.ch.map((c,j)=>`<button class="card lch ${s.ar?'arch':''} ${lwrong===j?'wrong':''} ${lgot&&c[2]?'right':''}" data-act="pick:${j}">${c[1]?`<span class="lce">${c[1]}</span>`:''}<span class="lct ${s.ar?'ar':''}">${esc(c[0])}</span></button>`).join('')}</div>`+(lgot?(lstep<L.steps.length-1?`<div class="lbtns"><button class="card lbtn" data-act="next">Next ▶</button></div>`:`<div class="lbtns"><button class="card lbtn" data-act="finish">Finish ✓</button></div>`):'');
  else if(s.t==='say')h=`${s.label?`<div class="lrev">${esc(s.label)}</div>`:''}<div class="lshow"><div class="ldua ar">${s.ar}</div><div class="llines"><p><b>${esc(s.tr)}</b></p><p>${esc(s.en)}</p><p>${s.need>1?`Say it ${s.need} times with Baba.`:'Say it once with Baba.'}</p></div></div><div class="lcount">${Array.from({length:s.need},(_,i)=>`<span class="${i<lsaid?'on':''}">${STAR}</span>`).join('')}</div><div class="lbtns">`+(lgot?(lstep<L.steps.length-1?`<button class="card lbtn" data-act="next">Next ▶</button>`:`<button class="card lbtn" data-act="finish">Finish ✓</button>`):`<button class="card lbtn" data-act="say">I said it (${Math.min(lsaid,s.need)} of ${s.need})</button>`)+'</div>';
  const nextBtn=()=>lstep<L.steps.length-1?`<div class="lbtns"><button class="card lbtn" data-act="next">Next ▶</button></div>`:`<div class="lbtns"><button class="card lbtn" data-act="finish">Finish ✓</button></div>`;
  if(s.t==='pop')h=`<div class="lq">${esc(s.q)}</div><div class="balloons">${s.ch.map((c,j)=>`<button class="card balloon b${j%4} ${lwrong===j?'wrong':''} ${lgot&&c[2]?'popped':''}" data-act="pick:${j}"><span class="bl ${s.ar?'ar':''}">${esc(c[0])}</span>${lgot&&c[2]?'<span class="boom">POP!</span>'+Array.from({length:10},(_,k)=>`<i class="frag" style="--a:${k*36}deg"></i>`).join(''):''}</button>`).join('')}</div>`+(lgot?nextBtn():'');
