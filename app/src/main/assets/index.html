@@ -268,6 +268,26 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
 .lwig{font-size:3.6vw!important;font-weight:800;color:var(--gold)}
 .lq .lqbig{display:inline-block;margin-left:2vw;vertical-align:middle;font:7vw/1 Amiri,serif;color:var(--gold)}
 .lq:has(.lqbig){margin-top:1.4vw}
+
+/* prayer times along the sun's path, with the sun (or moon) where it is now */
+#p-today .cards{position:absolute;left:0;right:0;bottom:0}
+#p-today .card{min-height:13.4vw;padding:1.2vw 1.6vw}
+#p-today{padding-top:1.5vw}
+#p-today h1{font-size:4.2vw}
+#p-today .hijri{margin-top:.2vw}
+#p-today .status{margin-top:.8vw}
+#p-today .sub{margin-top:.2vw}
+#p-today .bar{margin-top:.7vw}
+#p-today .hadith{z-index:2;top:1.5vw}
+#p-today .arc{position:absolute;left:0;right:0;bottom:14.2vw;height:17vw}
+.arc>svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.pt{position:absolute;transform:translate(-50%,-50%);background:rgba(40,0,40,.82);border-radius:9vw;padding:.45vw 1.1vw;white-space:nowrap;font-size:1.4vw;line-height:1.2;text-align:center;font-variant-numeric:tabular-nums}
+.pt b{font-weight:800;margin-right:.5vw}
+.pt i{display:block;font-style:normal;font-size:1.1vw;font-weight:700;color:var(--gold)}
+.pt.past{color:rgba(255,255,255,.7)}
+.pt.now{background:var(--gold);color:#1d1503;font-size:1.7vw;z-index:1}
+.pt.now i{color:#1d1503}
+.orb{position:absolute;width:4.4vw;height:4.4vw;transform:translate(-50%,-50%)}
 </style>
 </head>
 <body>
@@ -286,8 +306,7 @@ h1{margin:0;font-size:4.6vw;font-weight:800;letter-spacing:-.035em;line-height:1
     <div class="sub" id="sSub"></div>
     <aside class="hadith" id="hadith"><div class="hl">Hadith of the day</div><div class="ha" id="hAr" lang="ar"></div><div class="he" id="hEn"></div><div class="hr" id="hRef"></div></aside>
     <div class="bar"><i id="sBar"></i></div>
-    <div class="salahrow" id="salahRow"></div>
-    <div class="label" id="cardsLabel">Today</div>
+    <div class="arc" id="salahRow"></div>
     <div class="cards" id="cards"></div>
   </section>
 
@@ -733,6 +752,23 @@ function toggleJob(kid,i){const j=jobsState();j[kid][i]=!j[kid][i];saveJobs(j);
   if(!a.some(x=>x.id===id)){const st={id,kid,type:'star',note:'Finished all my jobs today!',at:new Date().toISOString()};a.push(st);try{localStorage.setItem('autoStickers',JSON.stringify(a.slice(-100)))}catch(e){}
    seen&&seen.add(id);queue.push(st);celebrate()}}
  render(true)}
+const MASJID=(f,w)=>`<g fill="${f}"><path d="M-9 100V34l9-14 9 14v66zM191 100V34l9-14 9 14v66z"/><path d="M20 100V72c0-14 14-18 22-28 8 10 22 14 22 28v28zM136 100V72c0-14 14-18 22-28 8 10 22 14 22 28v28z"/><path d="M52 100V58h96v42zM56 60C52 34 82 28 100 6c18 22 48 28 44 54z"/><path d="M99 8V-6h2V8z"/><path d="M104-17a7 7 0 1 0 3 10 6 6 0 0 1-3-10z"/></g><g fill="${w}"><path d="M88 100V80c0-7 8-9 12-14 4 5 12 7 12 14v20zM64 92V82c0-4 4-5 6-8 2 3 6 4 6 8v10zM124 92V82c0-4 4-5 6-8 2 3 6 4 6 8v10zM38 94V84c0-3 3-4 4-6 1 2 4 3 4 6v10zM154 94V84c0-3 3-4 4-6 1 2 4 3 4 6v10z"/></g>`;
+// the sun's path: sunrise and Maghrib sit exactly on the horizon, Fajr and Isha just below it
+const PX={fajr:.055,sunrise:.17,dhuhr:.5,asr:.70,maghrib:.83,isha:.957};
+const PY=x=>{const v=Math.sin(Math.PI*(x-.17)/.66);return 14-(v>0?v*9.7:v*3.4)};
+function arc(d,m){const t=salahToday(d),K=['fajr','sunrise','dhuhr','asr','maghrib','isha'];
+ let x=m<t.fajr?PX.fajr:PX.isha;for(let i=0;i<5;i++)if(m>=t[K[i]]&&m<t[K[i+1]])x=PX[K[i]]+(PX[K[i+1]]-PX[K[i]])*(m-t[K[i]])/(t[K[i+1]]-t[K[i]]);
+ let now=-1;SAL.forEach(([k],j)=>{if(t[k]<=m)now=j});if(now===0&&m>=t.sunrise)now=-1;const nx=SAL.findIndex(([k])=>t[k]>m);
+ const W0=92.8,left=v=>{const h=Math.floor(v/60);return 'in '+(h?h+'h ':'')+v%60+'m'};
+ let path='';for(let i=0;i<=60;i++){const q=.02+i/60*.96;path+=(i?'L':'M')+(q*W0).toFixed(2)+' '+PY(q).toFixed(2)}
+ const up=x>.17&&x<.83,oy=up?PY(x):7.4;
+ const orb=up?'<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#ffd060" opacity=".35"/><circle cx="22" cy="22" r="14" fill="#ffe08a"/></svg>':'<svg viewBox="0 0 44 44"><path d="M27 6a17 17 0 1 0 11 24A14.500 14.500 0 0 1 27 6z" fill="#fff0c4"/></svg>';
+ // labels sit above the line, or below it at the top of the arch, clear of the sun
+ return `<svg viewBox="0 0 ${W0} 17" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width=".28" stroke-dasharray=".2 1" stroke-linecap="round"/><g transform="translate(${W0/2-8.3} 8.7) scale(.083)">${MASJID('rgba(40,0,40,.62)','#ffd56b')}</g></svg>`+
+  SAL.map(([k,en],j)=>`<div class="pt ${j===now?'now':t[k]<=m?'past':''}" style="left:${PX[k]*100}%;top:${PY(PX[k])+(k==='fajr'||k==='isha'?-2.3:0)}vw"><b>${en}</b><span>${fmt(t[k])}</span>${j===now?'<i>Now</i>':j===nx?`<i>${left(t[k]-m)}</i>`:''}</div>`).join('')+
+  (now>=0&&Math.abs(x-PX[SAL[now][0]])<.06?'':`<div class="orb" style="left:${x*100}%;top:${oy}vw">${orb}</div>`)}
+
+
 // ---- artwork ------------------------------------------------------------------
 let artNow=null,artFront='artA';
 function setArt(k){k='pink';if(k===artNow)return;artNow=k;const back=artFront==='artA'?'artB':'artA';$(back).src=`art/${k}.jpg`;$(back).style.opacity=1;$(artFront).style.opacity=0;artFront=back}
@@ -780,10 +816,8 @@ function render(force){
  $('cards').innerHTML=kid('Yahya','var(--yahya)')+kid('Leyla','var(--leyla)')+
   `<button class="card"><div class="top"><span class="nm">Up next</span>${salahIn(B.indexOf(n))?`<span class="salah">${salahIn(B.indexOf(n))}</span>`:''}</div><div class="k">Starts</div><div class="big">${fmt(n[0])}</div><div class="ln">${ico(n[3])}${esc(n[1])}</div></button>`+
   `<button class="card" data-ch="${sg}"><div class="top"><span class="nm" style="color:var(--gold)">${a.t}</span><span class="tag">${a.d.length} duas</span></div><div class="k" lang="ar" style="font-family:Amiri,serif;font-size:1.8vw;color:var(--gold)">${a.ar}</div><div class="k">Press OK to open</div></button>`;
- // salah row on Today: the prayer whose time it is now is gold, next one outlined with a countdown
- {const t=salahToday(d),nx=SAL.findIndex(([k])=>t[k]>m);let cur=-1;SAL.forEach(([k],j)=>{if(t[k]<=m)cur=j});if(cur===0&&m>=t.sunrise)cur=-1;
-  const left=x=>{const h=Math.floor(x/60),mm=x%60;return 'in '+(h?h+'h ':'')+mm+'m'};
-  $('salahRow').innerHTML=SAL.map(([k,en],j)=>`<span class="sp ${j===cur?'now':j===nx?'next':t[k]<=m?'past':''}"><b>${en}</b>${fmt(t[k])}${j===cur?'<i>Now</i>':j===nx?`<i>${left(t[k]-m)}</i>`:''}</span>`).join('');
+ // prayer times along the sun's path on Today
+ {const t=salahToday(d);$('salahRow').innerHTML=arc(d,m);
   $('planSalah').textContent='Salah today: '+SAL.map(([k,en])=>`${en} ${fmt(t[k])}`).join(' · ')}
  // jobs
  {const js=jobsState();let h='<div class="jh" style="color:var(--yahya)">Yahya</div><div class="jh" style="color:var(--leyla)">Leyla</div>';
